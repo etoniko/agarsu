@@ -1,0 +1,115 @@
+{
+  "id": 4,
+  "num": 4,
+  "name": "Tournament November 2026 ",
+  "date": "2026-12-05T21:00:00.000Z",
+  "archivedAt": "2026-12-05T21:17:37.032Z",
+  "totalTeams": 16,
+  "format": "1x1",
+  "mode": "Classic",
+  "reward": "2500",
+  "teams": [
+    {
+      "players": [
+        "Jefferson"
+      ]
+    },
+    {
+      "players": [
+        "south korea"
+      ]
+    },
+    {
+      "players": [
+        "🩸"
+      ]
+    },
+    {
+      "players": [
+        "vааs"
+      ]
+    },
+    {
+      "players": [
+        "twelwe"
+      ]
+    },
+    {
+      "players": [
+        "kotov"
+      ]
+    },
+    {
+      "players": [
+        "курага"
+      ]
+    },
+    {
+      "players": [
+        "gabriel"
+      ]
+    },
+    {
+      "players": [
+        "zara™"
+      ]
+    },
+    {
+      "players": [
+        "dеath"
+      ]
+    },
+    {
+      "players": [
+        "van gogh"
+      ]
+    },
+    {
+      "players": [
+        "some no mai"
+      ]
+    },
+    {
+      "players": [
+        "дуффи"
+      ]
+    },
+    {
+      "players": [
+        "sorry"
+      ]
+    },
+    {
+      "players": [
+        "༼ᵍᵃⁿᵍ༽༼٥९९٥༽ぶ"
+      ]
+    },
+    {
+      "players": [
+        "grandeur"
+      ]
+    }
+  ],
+  "winners": {
+    "left": [
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "right": [],
+    "final": null,
+    "finalCross": [
+      null,
+      null,
+      null
+    ],
+    "finalRR": [
+      null,
+      null,
+      null
+    ]
+  },
+  "winnerTeam": null
+}
