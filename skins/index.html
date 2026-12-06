@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея скинов | Agar.su</title>
+    <link rel="icon" href="https://agar.su/icon.svg" type="image/x-icon">
+    <meta name="description" content="Галерея скинов Agar.su — просматривайте и находите уникальные скины.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0066ff;
+            --primary-light: #eef4ff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 8px 25px rgba(0,0,0,0.08);
+            --gray-btn: #f1f5f9;
+            --gray-hover: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; text-decoration: none; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content { flex: 1 0 auto; }
+        header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            background: var(--card-bg);
+        }
+        #pageTitle {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .gallery-grid {
+            display: grid;
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+        @media (max-width: 767px) {
+            .gallery-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+        @media (min-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+        .skin-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            /* фиксированная минимальная высота, чтобы при загрузке картинок не дёргалось */
+            contain: layout style;
+            content-visibility: auto;
+            contain-intrinsic-size: 200px 240px;
+        }
+        .skin-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+        }
+        .skin-card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: #f1f5f9;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            /* предотвращаем рефлоу при загрузке */
+            aspect-ratio: 1 / 1;
+        }
+        .skin-card h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        .skin-card .password-icon {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .skin-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px auto;
+            flex-wrap: wrap;
+        }
+        #sortSelect {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--primary-light);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            cursor: pointer;
+            width: 200px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        #sortSelect:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        #searchInput {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--primary-light);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            width: 260px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        #searchInput::placeholder {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        footer {
+            flex-shrink: 0;
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        footer a {
+            color: #cbd5e1;
+        }
+        /* Индикатор загрузки */
+        #loadingIndicator {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+            font-size: 1rem;
+            display: none;
+        }
+        #loadingIndicator.visible {
+            display: block;
+        }
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <header>
+            <h1 id="pageTitle">Галерея Скинов</h1>
+            <p>Просматривайте и выбирайте уникальные скины</p>
+        </header>
+        <div class="container">
+            <div class="filter-bar">
+                <select id="sortSelect" onchange="applyFilters()">
+                    <option value="all">Все</option>
+                    <option value="password">С паролем</option>
+                    <option value="no-password">Без пароля</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Поиск по нику или ID..." oninput="applyFilters()">
+            </div>
+            <div class="gallery-grid" id="galleryGrid"></div>
+            <div id="loadingIndicator">
+                <div class="spinner"></div>
+                <div>Загрузка...</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p><strong>НПД: Дараселиа Николоз Ираклиевич</strong> · ИНН 503830093674</p>
+        <p>ikometai@ya.ru · +7 (999) 996-03-09</p>
+        <a href="https://agar.su/rules" target="_blank"><strong>правила сервиса</strong></a>
+        <a href="https://agar.su/offer" target="_blank"><strong> · публичная оферта · </strong></a>
+        <a href="https://agar.su/privacy" target="_blank"><strong>политика конфиденциальности</strong></a>
+    </footer>
+
+    <script>
+        // ========== ДАННЫЕ ==========
+        let allSkins = [];
+        let passwords = new Set();
+        let filteredSkins = [];
+        let displayedCount = 0;
+        const BATCH_SIZE = 25;
+        let isLoading = false;
+        let hasMore = true;
+
+        const galleryGrid = document.getElementById('galleryGrid');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const sortSelect = document.getElementById('sortSelect');
+        const searchInput = document.getElementById('searchInput');
+
+        // ========== ЗАГРУЗКА СПИСКА (текст, сразу ники и ID) ==========
+        async function loadData() {
+            try {
+                const [skinResponse, passResponse] = await Promise.all([
+                    fetch('https://api.agar.su/skinlist.txt'),
+                    fetch('https://api.agar.su/pass.txt')
+                ]);
+
+                const skinText = await skinResponse.text();
+                const passText = await passResponse.text();
+
+                allSkins = skinText.trim().split('\n').map(line => {
+                    const [nick, code] = line.split(':');
+                    return { nick: nick.trim(), code: code.trim() };
+                }).reverse();
+
+                passText.trim().split('\n').forEach(nick => passwords.add(nick.trim()));
+
+                applyFilters();
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                galleryGrid.innerHTML = '<p class="no-results">Ошибка загрузки галереи. Попробуйте позже.</p>';
+            }
+        }
+
+        // ========== ФИЛЬТРЫ ==========
+        function applyFilters() {
+            const sortValue = sortSelect.value;
+            const query = searchInput.value.trim().toLowerCase();
+
+            let base = [...allSkins];
+
+            if (sortValue === 'password') {
+                base = base.filter(skin => passwords.has(skin.nick));
+            } else if (sortValue === 'no-password') {
+                base = base.filter(skin => !passwords.has(skin.nick));
+            }
+
+            if (query) {
+                base = base.filter(skin =>
+                    skin.nick.toLowerCase().includes(query) ||
+                    String(skin.code).toLowerCase().includes(query)
+                );
+            }
+
+            filteredSkins = base;
+
+            galleryGrid.innerHTML = '';
+            displayedCount = 0;
+            hasMore = true;
+
+            if (filteredSkins.length === 0) {
+                galleryGrid.innerHTML = '<p class="no-results">Ничего не найдено</p>';
+                loadingIndicator.classList.remove('visible');
+                return;
+            }
+
+            loadMore();
+        }
+
+        // ========== ПОРЦИОННАЯ ЗАГРУЗКА КАРТОЧЕК ==========
+        function loadMore() {
+            if (isLoading || !hasMore) return;
+            isLoading = true;
+            loadingIndicator.classList.add('visible');
+
+            // requestAnimationFrame чтобы не блокировать скролл
+            requestAnimationFrame(() => {
+                const nextBatch = filteredSkins.slice(displayedCount, displayedCount + BATCH_SIZE);
+                if (nextBatch.length === 0) {
+                    hasMore = false;
+                    loadingIndicator.classList.remove('visible');
+                    isLoading = false;
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+                nextBatch.forEach(skin => {
+                    const card = document.createElement('div');
+                    card.className = 'skin-card';
+                    card.innerHTML = `
+                        <img src="https://api.agar.su/skins/${skin.code}.png" alt="Скин ${skin.nick}" loading="lazy" decoding="async">
+                        <h4>${skin.nick}
+                            <span class="password-icon material-icons">
+                                ${passwords.has(skin.nick) ? 'lock' : 'lock_open'}
+                            </span>
+                        </h4>
+                        <p>ID: ${skin.code}</p>
+                    `;
+                    fragment.appendChild(card);
+                });
+
+                galleryGrid.appendChild(fragment);
+                displayedCount += nextBatch.length;
+
+                if (displayedCount >= filteredSkins.length) {
+                    hasMore = false;
+                }
+                loadingIndicator.classList.remove('visible');
+                isLoading = false;
+            });
+        }
+
+        // ========== СКРОЛЛ (с троттлингом, чтобы не дёргалось) ==========
+        let scrollTick = false;
+        function handleScroll() {
+            if (scrollTick) return;
+            scrollTick = true;
+            requestAnimationFrame(() => {
+                if (!isLoading && hasMore) {
+                    const scrollPosition = window.innerHeight + window.scrollY;
+                    const threshold = document.body.offsetHeight - 600;
+                    if (scrollPosition >= threshold) {
+                        loadMore();
+                    }
+                }
+                scrollTick = false;
+            });
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
