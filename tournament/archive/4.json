@@ -93,12 +93,19 @@
   "winners": {
     "left": [
       [
-        null,
+        0,
         null,
         null
       ]
     ],
-    "right": [],
+    "right": [
+      [
+        null,
+        10,
+        null,
+        15
+      ]
+    ],
     "final": null,
     "finalCross": [
       null,
