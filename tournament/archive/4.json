@@ -3,7 +3,7 @@
   "num": 4,
   "name": "Tournament November 2026 ",
   "date": "2026-12-05T21:00:00.000Z",
-  "archivedAt": "2026-12-05T21:17:37.032Z",
+  "archivedAt": "2026-12-07T17:48:49.504Z",
   "totalTeams": 16,
   "format": "1x1",
   "mode": "Classic",
@@ -95,14 +95,15 @@
       [
         0,
         null,
-        null
+        null,
+        6
       ]
     ],
     "right": [
       [
         null,
         10,
-        null,
+        13,
         15
       ]
     ],
