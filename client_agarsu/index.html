@@ -1179,9 +1179,7 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
     display: none;
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg,rgba(7,12,22,0.78) 0%,rgba(7,12,22,0.88) 100%);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: rgba(0,0,0,0.58);
     justify-content: center;
     align-items: center;
     z-index: 2;
@@ -1190,85 +1188,56 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
 
 #connect-verify {
     position: relative;
-    color: #e5edff;
     text-align: center;
-    padding: 32px 36px;
-    border-radius: 22px;
-    border: 1px solid rgba(2,212,255,0.18);
-    background: linear-gradient(165deg,#0f1a30 0%,#0a1224 55%,#0e172c 100%);
-    min-width: 320px;
-    max-width: min(92vw,420px);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.04) inset,0 0 24px rgba(2,212,255,0.08);
-}
-
-.connect-verify-icon {
-    font-size: 2.6em;
-    color: #02d4ff;
-    margin-bottom: 14px;
-    display: block;
-    text-shadow: 0 0 18px rgba(2,212,255,0.45);
-    animation: connect-verify-pulse 2s ease-in-out infinite;
-}
-
-@keyframes connect-verify-pulse {
-    0%,100% {
-        opacity: 1;
-        transform: scale(1)
-    }
-
-    50% {
-        opacity: 0.85;
-        transform: scale(1.04)
-    }
-}
-
-#connect-verify-title {
-    font-size: 19px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #fff;
-    letter-spacing: 0.02em;
-}
-
-#connect-verify-text {
-    font-size: 14px;
-    color: #9eb4d8;
-    margin-bottom: 18px;
-    line-height: 1.45;
-    min-height: 1.45em;
+    padding: 0;
+    max-width: 100%;
 }
 
 #turnstile-widget {
     display: flex;
     justify-content: center;
     min-height: 65px;
-    margin: 12px auto;
+    margin: 0;
 }
 
 #connect-verify-reconnect {
-    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+    width: min(340px, calc(100vw - 40px));
+    padding: 22px;
+    border-radius: 8px;
+    background: #2b2b2b;
+    color: #f3f3f3;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.4);
 }
 
 #connect-verify-reconnect[hidden] {
     display: none!important;
 }
 
+#connect-verify-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
 .connect-verify-reconnect-btn {
     cursor: pointer;
     border: none;
-    border-radius: 10px;
-    padding: 12px 28px;
+    border-radius: 6px;
+    padding: 11px 26px;
     font-size: 15px;
     font-weight: 700;
-    color: #fff;
-    background: linear-gradient(90deg,#02d4ff,#09f);
-    transition: opacity 0.2s,transform 0.15s;
-    box-shadow: 0 4px 16px rgba(2,212,255,0.25);
+    color: #242424;
+    background: #f6c344;
+    transition: background-color 0.15s,transform 0.15s;
 }
 
 .connect-verify-reconnect-btn:hover {
-    opacity: 0.92;
-    transform: scale(1.02);
+    background: #ffd35f;
 }
 
 .connect-verify-reconnect-btn:active {
@@ -8854,7 +8823,7 @@ html, body {
     direction: ltr!important;
 }
 
-.settings-panel label, .settings-panel-title, .settings-field label, .settings-nav-item, .custom-bg-row > span, .color-picker > span, .shop-receipt-head, .shop-price-list li span, .shop-receipt-total span, .shop-support, .store-auth-title, .store-auth-text, .restore-title, .restore-note, .restore-done-block, .ban-banner-title, .connect-verify-title, .connect-verify-text, .skins-gallery-title, .top-info span, .footer a, .share-label, .card-description .step p, .nav-button, .shop-buy-btn {
+.settings-panel label, .settings-panel-title, .settings-field label, .settings-nav-item, .custom-bg-row > span, .color-picker > span, .shop-receipt-head, .shop-price-list li span, .shop-receipt-total span, .shop-support, .store-auth-title, .store-auth-text, .restore-title, .restore-note, .restore-done-block, .ban-banner-title, .skins-gallery-title, .top-info span, .footer a, .share-label, .card-description .step p, .nav-button, .shop-buy-btn {
     overflow-wrap: anywhere;
     word-break: break-word;
     white-space: normal;
@@ -10113,12 +10082,10 @@ html.reduce-motion .overlays *::after {
   </div>
   <div id="connect-verify-overlay" class="inl-13">
     <div id="connect-verify">
-      <i id="connect-verify-icon" class="fas fa-shield-halved connect-verify-icon" aria-hidden="true"></i>
-      <div id="connect-verify-title" data-en="Security check" data-tr="Güvenlik kontrolü" data-zh="安全检查" data-ar="فحص الأمان" data-es="Comprobación de seguridad" data-pl="Kontrola bezpieczeństwa" data-de="Sicherheitsprüfung" data-uk="Перевірка безпеки">Проверка безопасности</div>
-      <div id="connect-verify-text" data-en="Connecting to server…" data-tr="Sunucuya bağlanılıyor…" data-zh="正在连接服务器…" data-ar="جارٍ الاتصال بالخادم…" data-es="Conectando al servidor…" data-pl="Łączenie z serwerem…" data-de="Verbindung zum Server…" data-uk="Підключення до сервера…">Подождите, идёт подключение к серверу…</div>
       <div id="turnstile-widget"></div>
       <div id="connect-verify-reconnect" hidden>
-        <button type="button" id="connect-verify-reconnect-btn" class="connect-verify-reconnect-btn" data-en="Reconnect" data-tr="Yeniden bağlan" data-zh="重新连接" data-ar="إعادة الاتصال" data-es="Reconectar" data-pl="Połącz ponownie" data-de="Erneut verbinden" data-uk="Перепідключитися">Переподключиться</button>
+        <div id="connect-verify-text">Соединение потеряно. Попробуйте ещё раз.</div>
+        <button type="button" id="connect-verify-reconnect-btn" class="connect-verify-reconnect-btn" data-en="Try again" data-tr="Yeniden dene" data-zh="重试" data-ar="حاول مرة أخرى" data-es="Intentar de nuevo" data-pl="Spróbuj ponownie" data-de="Erneut versuchen" data-uk="Спробувати ще раз">Попробовать снова</button>
       </div>
     </div>
   </div>
@@ -15533,7 +15500,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     const overlay = document.getElementById("connect-verify-overlay");
     setConnectVerifyTransferVisible(false);
     if (overlay) overlay.style.display = "flex";
-    setConnectVerifyText(message || "Соединение с сервером потеряно.");
+    setConnectVerifyText(message || "Соединение потеряно. Попробуйте ещё раз.");
     const box = document.getElementById("connect-verify-reconnect");
     if (box) box.hidden = false;
   }
@@ -15662,7 +15629,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
             if (isSpectMode()) {
               scheduleSpectReconnect();
             } else {
-              showReconnectPanel("Не удалось пройти проверку Cloudflare. Нажмите, чтобы повторить.");
+              showReconnectPanel("Не удалось пройти проверку. Попробуйте ещё раз.");
             }
             return;
           }
@@ -15672,7 +15639,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           if (isSpectMode()) {
             scheduleSpectReconnect();
           } else {
-            showReconnectPanel("Не удалось пройти проверку Cloudflare. Нажмите, чтобы повторить.");
+            showReconnectPanel("Не удалось пройти проверку. Попробуйте ещё раз.");
           }
           return;
         }
@@ -15696,7 +15663,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         if (isSpectMode()) {
           scheduleSpectReconnect();
         } else {
-          showReconnectPanel("Ошибка подключения. Нажмите, чтобы повторить.");
+          showReconnectPanel("Не удалось подключиться к серверу. Попробуйте ещё раз.");
         }
       } finally {
         if (attemptId === S.connectAttemptId) {
@@ -15799,7 +15766,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         scheduleSpectReconnect();
         return;
       }
-      const msg = S.wsClosedByHiddenTab ? "Вкладка была неактивна более 60 секунд. Нажмите, чтобы переподключиться." : "Соединение с сервером потеряно. Нажмите, чтобы переподключиться.";
+      const msg = S.wsClosedByHiddenTab ? "Вкладка была неактивна более 60 секунд." : "Соединение с сервером потеряно.";
       S.wsClosedByHiddenTab = false;
       showReconnectPanel(msg);
     }
