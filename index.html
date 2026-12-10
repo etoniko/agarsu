@@ -13349,8 +13349,8 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
   var STICKER_CDN = "https://api.agar.su/stickers";
   var SKIN_FALLBACK_URL = "/photo/PPFtwqH.png";
   var WS_SUBPROTOCOL = "eSejeKSVdysQvZs0ES1H";
-  var TTL_MS = 18e5;
-  var SKINLIST_TTL_MS = 6e4;
+  var TTL_MS = 1800000; // 30 min
+  var SKINLIST_TTL_MS = 60000; // 1 min
   var STATIC_URLS = {
     skinlist: SKINLIST_URL,
     stickerlist: STICKERLIST_URL,
@@ -13593,6 +13593,7 @@ async function preloadStaticLists(force = false) {
 }
 
   var localImageCache = new Map;
+  var apiImageCache = new Map;
   function getSkinImageUrl(skinId, fallbackId = "4") {
     const id = skinId && String(skinId).trim() || fallbackId;
     return `${SKIN_CDN}/${id}.png`;
@@ -13605,10 +13606,17 @@ async function preloadStaticLists(force = false) {
     }
   }
   function loadImage(url) {
+    const resolved = resolveAssetUrl(url);
+    const cached = apiImageCache.get(resolved);
+    if (cached instanceof Image) return cached;
     const img = new Image;
     img.crossOrigin = "anonymous";
     img.decoding = "async";
-    img.src = resolveAssetUrl(url);
+    img._apiImageLoading = true;
+    img.onload = () => { img._apiImageLoading = false; };
+    img.onerror = () => { img._apiImageLoading = false; };
+    apiImageCache.set(resolved, img);
+    img.src = resolved;
     return img;
   }
   function setImgSrc(img, url) {
@@ -13624,9 +13632,17 @@ async function preloadStaticLists(force = false) {
     if (img.dataset.skinUrl === resolved) return;
     img.dataset.skinUrl = resolved;
     if (isAgarApiUrl(resolved)) {
-      img.crossOrigin = "anonymous";
-      img.decoding = "async";
-      img.src = resolved;
+      const cached = loadImage(resolved);
+      if (!cached) return;
+      const apply = () => {
+        if (img.dataset.skinUrl !== resolved || !cached.naturalWidth) return;
+        if (img.src !== cached.src) img.src = cached.src;
+      };
+      if (cached.complete && !cached._apiImageLoading) apply();
+      else {
+        cached.addEventListener("load", apply, { once: true });
+        cached.addEventListener("error", apply, { once: true });
+      }
       return;
     }
     const cached = loadCachedImage(resolved);
@@ -13652,7 +13668,7 @@ async function preloadStaticLists(force = false) {
         if (el.dataset.skinUrl !== resolved || !(img.complete && img.naturalWidth)) return;
         el.style.backgroundImage = 'url("' + img.src + '")';
       };
-      if (img.complete) apply();
+      if (img.complete && !img._apiImageLoading) apply();
       else img.addEventListener("load", apply, { once: true });
       return;
     }
@@ -13949,6 +13965,23 @@ async function preloadStaticLists(force = false) {
         setSkinAvatarFromUrl(img, SKIN_FALLBACK_URL);
       }
     }, { once: true });
+    if (isAgarApiUrl(resolved)) {
+      const cached = loadImage(resolved);
+      const apply = () => {
+        if (img.dataset.resolvedSrc !== resolved) return;
+        if (cached.naturalWidth) {
+          if (img.src !== cached.src) img.src = cached.src;
+        } else if (resolved !== fallbackResolved) {
+          setSkinAvatarFromUrl(img, SKIN_FALLBACK_URL);
+        }
+      };
+      if (cached.complete && !cached._apiImageLoading) apply();
+      else {
+        cached.addEventListener("load", apply, { once: true });
+        cached.addEventListener("error", apply, { once: true });
+      }
+      return;
+    }
     img.src = resolved;
   }
   function setSkinAvatarById(img, skinId) {
@@ -19093,7 +19126,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (!url) return Promise.resolve(null);
     if (isAgarApiUrl(url)) {
       const image = loadImage(url);
-      if (image.complete) return Promise.resolve(image.naturalWidth ? image : null);
+      if (image.complete && !image._apiImageLoading) return Promise.resolve(image.naturalWidth ? image : null);
       return new Promise(resolve => {
         image.addEventListener("load", () => resolve(image.naturalWidth ? image : null), { once: true });
         image.addEventListener("error", () => resolve(null), { once: true });
@@ -19935,16 +19968,7 @@ function updateRegionOnlineTotals(totals) {
       const avatar = document.createElement("img");
       avatar.className = "avatar";
       avatar.alt = "";
-      avatar.crossOrigin = "anonymous";
-      avatar.decoding = "async";
-      avatar.dataset.skinUrl = skinUrl;
-      avatar.onerror = () => {
-        if (avatar.dataset.fallback === "1") return;
-        avatar.dataset.fallback = "1";
-        avatar.dataset.skinUrl = SKIN_FALLBACK_URL;
-        avatar.src = SKIN_FALLBACK_URL;
-      };
-      avatar.src = skinUrl;
+      setSkinAvatarFromUrl(avatar, skinUrl);
       row.appendChild(avatar);
       if (passId) {
         const profileBase = isClan ? STATS_CLAN_PROFILE_BASE : STATS_PROFILE_BASE;
