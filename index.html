@@ -15475,6 +15475,13 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (isOfficialAgarHost(wsUrl)) {
       if (accountToken) qs.set("accountToken", accountToken);
       if (turnstileToken) qs.set("cfTurnstileToken", turnstileToken);
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has("spect") ||
+          urlParams.has("spectator") ||
+          window.location.hash.includes("?spect") ||
+          window.location.hash.includes("?spectator")) {
+        qs.set("spect", "1");
+      }
     }
     const qsStr = qs.toString();
     const ws = new WebSocket(wsUrl + (qsStr ? "?" + qsStr : ""), WS_SUBPROTOCOL);
@@ -15653,7 +15660,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       try {
         let turnstileToken = null;
         const officialHost = isOfficialAgarHost(host);
-        if (officialHost) {
+        const requiresTurnstile = officialHost && !isSpectMode();
+        if (requiresTurnstile) {
           try {
             turnstileToken = await fetchTurnstileToken2();
           } catch (err) {
@@ -15668,7 +15676,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           }
         }
         if (attemptId !== S.connectAttemptId) return;
-        if (officialHost && !turnstileToken) {
+        if (requiresTurnstile && !turnstileToken) {
           if (isSpectMode()) {
             scheduleSpectReconnect();
           } else {
@@ -15676,7 +15684,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           }
           return;
         }
-        if (!officialHost) {
+        if (!requiresTurnstile) {
           hideConnectVerifyOverlay();
         }
         S.ws = openGameSocket(S.wsUrl, {
