@@ -7828,27 +7828,27 @@ img.skin-strip-anim {
 }
 
 .inl-7 {
-   display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-8 {
-   display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-9 {
-    display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-10 {
-    display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-11 {
-   display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-12 {
-   display: none;
+    background-image: url('./photo/PPFtwqH.png');
 }
 
 .inl-13 {
@@ -13594,31 +13594,9 @@ async function preloadStaticLists(force = false) {
 
   var localImageCache = new Map;
   var apiImageCache = new Map;
-  var pendingApiImageLoads = new WeakMap;
-  var apiImageObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      apiImageObserver.unobserve(entry.target);
-      const load = pendingApiImageLoads.get(entry.target);
-      pendingApiImageLoads.delete(entry.target);
-      if (load) load();
-    });
-  }, { rootMargin: "200px" }) : null;
   function getSkinImageUrl(skinId, fallbackId = "4") {
     const id = skinId && String(skinId).trim() || fallbackId;
     return `${SKIN_CDN}/${id}.png`;
-  }
-  function loadApiImageWhenVisible(el, url, callback) {
-    const load = () => {
-      if (el.dataset.skinUrl !== url) return;
-      callback(loadImage(url));
-    };
-    if (!apiImageObserver) {
-      load();
-      return;
-    }
-    pendingApiImageLoads.set(el, load);
-    apiImageObserver.observe(el);
   }
   function resolveAssetUrl(url) {
     try {
@@ -13654,17 +13632,17 @@ async function preloadStaticLists(force = false) {
     if (img.dataset.skinUrl === resolved) return;
     img.dataset.skinUrl = resolved;
     if (isAgarApiUrl(resolved)) {
-      loadApiImageWhenVisible(img, resolved, cached => {
-        const apply = () => {
-          if (img.dataset.skinUrl !== resolved || !cached.naturalWidth) return;
-          if (img.src !== cached.src) img.src = cached.src;
-        };
-        if (cached.complete && !cached._apiImageLoading) apply();
-        else {
-          cached.addEventListener("load", apply, { once: true });
-          cached.addEventListener("error", apply, { once: true });
-        }
-      });
+      const cached = loadImage(resolved);
+      if (!cached) return;
+      const apply = () => {
+        if (img.dataset.skinUrl !== resolved || !cached.naturalWidth) return;
+        if (img.src !== cached.src) img.src = cached.src;
+      };
+      if (cached.complete && !cached._apiImageLoading) apply();
+      else {
+        cached.addEventListener("load", apply, { once: true });
+        cached.addEventListener("error", apply, { once: true });
+      }
       return;
     }
     const cached = loadCachedImage(resolved);
@@ -13683,16 +13661,15 @@ async function preloadStaticLists(force = false) {
     if (el.dataset.skinUrl === resolved) return;
     el.dataset.skinUrl = resolved;
     if (isAgarApiUrl(resolved)) {
-      loadApiImageWhenVisible(el, resolved, img => {
-        el._skinStripSourceUrl = resolved;
-        el._skinStripSource = img;
-        const apply = () => {
-          if (el.dataset.skinUrl !== resolved || !(img.complete && img.naturalWidth)) return;
-          el.style.backgroundImage = 'url("' + img.src + '")';
-        };
-        if (img.complete && !img._apiImageLoading) apply();
-        else img.addEventListener("load", apply, { once: true });
-      });
+      const img = loadImage(resolved);
+      el._skinStripSourceUrl = resolved;
+      el._skinStripSource = img;
+      const apply = () => {
+        if (el.dataset.skinUrl !== resolved || !(img.complete && img.naturalWidth)) return;
+        el.style.backgroundImage = 'url("' + img.src + '")';
+      };
+      if (img.complete && !img._apiImageLoading) apply();
+      else img.addEventListener("load", apply, { once: true });
       return;
     }
     const cached = loadCachedImage(resolved);
@@ -13941,20 +13918,11 @@ async function preloadStaticLists(force = false) {
     }
     var url = getElementSkinUrl(el);
     if (!url) { clearDomStripStyles(el); return; }
-    var resolvedUrl = resolveAssetUrl(url);
-    if (isAgarApiUrl(resolvedUrl) && el.dataset.skinUrl === resolvedUrl) {
-      if (el.tagName === "IMG") {
-        var imageSrc = el.currentSrc || el.getAttribute("src");
-        if (!imageSrc || resolveAssetUrl(imageSrc) !== resolvedUrl) return;
-      } else if (el._skinStripSourceUrl !== resolvedUrl) {
-        return;
-      }
-    }
     var img;
-    if (el.tagName === "IMG" && resolveAssetUrl(el.currentSrc || el.src) === resolvedUrl) {
+    if (el.tagName === "IMG" && resolveAssetUrl(el.currentSrc || el.src) === resolveAssetUrl(url)) {
       img = el;
     } else {
-      const sourceUrl = resolvedUrl;
+      const sourceUrl = resolveAssetUrl(url);
       if (el._skinStripSourceUrl !== sourceUrl) {
         el._skinStripSourceUrl = sourceUrl;
         el._skinStripSource = loadCachedImage(sourceUrl);
@@ -13998,21 +13966,20 @@ async function preloadStaticLists(force = false) {
       }
     }, { once: true });
     if (isAgarApiUrl(resolved)) {
-      loadApiImageWhenVisible(img, resolved, cached => {
-        const apply = () => {
-          if (img.dataset.resolvedSrc !== resolved) return;
-          if (cached.naturalWidth) {
-            if (img.src !== cached.src) img.src = cached.src;
-          } else if (resolved !== fallbackResolved) {
-            setSkinAvatarFromUrl(img, SKIN_FALLBACK_URL);
-          }
-        };
-        if (cached.complete && !cached._apiImageLoading) apply();
-        else {
-          cached.addEventListener("load", apply, { once: true });
-          cached.addEventListener("error", apply, { once: true });
+      const cached = loadImage(resolved);
+      const apply = () => {
+        if (img.dataset.resolvedSrc !== resolved) return;
+        if (cached.naturalWidth) {
+          if (img.src !== cached.src) img.src = cached.src;
+        } else if (resolved !== fallbackResolved) {
+          setSkinAvatarFromUrl(img, SKIN_FALLBACK_URL);
         }
-      });
+      };
+      if (cached.complete && !cached._apiImageLoading) apply();
+      else {
+        cached.addEventListener("load", apply, { once: true });
+        cached.addEventListener("error", apply, { once: true });
+      }
       return;
     }
     img.src = resolved;
