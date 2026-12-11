@@ -12235,7 +12235,7 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
         e.stopPropagation();
         const pid = Number(botBtn.getAttribute("data-bot-pid"));
         const p = state.players.find((x) => x.pid === pid);
-        if (Number.isFinite(pid) && p && p.ip && p.ip !== "null" && p.ip !== "***" && hasCap(CAP.BAN)) sendCmd(`/banbot ${p.ip}`);
+        if (Number.isFinite(pid) && p && p.ip && p.ip !== "null" && p.ip !== "***" && hasCap(CAP.BAN)) sendCmd(`/botban ${p.ip}`);
         return;
       }
       const lkBtn = e.target.closest("[data-lk-pid]");
