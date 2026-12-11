@@ -76,7 +76,7 @@
     },
     {
       "players": [
-        "sorry"
+        "≈✯GΘ✯≈"
       ]
     },
     {
@@ -116,9 +116,12 @@
       [
         9,
         13
+      ],
+      [
+        13
       ]
     ],
-    "final": null,
+    "final": 13,
     "finalCross": [
       null,
       null,
@@ -130,5 +133,9 @@
       null
     ]
   },
-  "winnerTeam": null
+  "winnerTeam": {
+    "players": [
+      "≈✯GΘ✯≈"
+    ]
+  }
 }
