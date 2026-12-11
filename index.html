@@ -11964,7 +11964,7 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
   #agarAdminToggle.on{background:rgba(48,110,230,.98);border-color:#fff}
   #agarAdminRoot{position:fixed !important;right:8px !important;left:8px !important;top:auto !important;bottom:148px !important;width:auto !important;max-width:none !important;z-index:10060 !important}
   #agarAdminPanel{max-height:min(58vh,520px);border-width:2px;border-color:rgba(140,180,255,.35);-webkit-overflow-scrolling:touch}
-  .aa-btns button,.aa-row button,.aa-list .aa-kick{min-height:34px;padding:8px 12px;font-size:13px}
+  .aa-btns button,.aa-row button,.aa-list .aa-kick,.aa-list .aa-ban,.aa-list .aa-bot{min-height:34px;padding:8px 12px;font-size:13px}
   .aa-list th,.aa-list td{padding:8px 8px;font-size:13px}
   .aa-list .aa-nick{max-width:42vw}
 }
@@ -11993,9 +11993,11 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
 .aa-list .pid{opacity:.65}
 .aa-list .aa-nick-cell{display:flex;align-items:center;gap:8px;min-width:0}
 .aa-list .aa-nick{overflow:hidden;text-overflow:ellipsis;max-width:140px}
-.aa-list .aa-kick,.aa-list .aa-ban{flex-shrink:0;font:inherit;padding:3px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600}
+.aa-list .aa-kick,.aa-list .aa-ban,.aa-list .aa-bot{flex-shrink:0;font:inherit;padding:3px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600}
 .aa-list .aa-kick{border:1px solid rgba(255,140,80,.4);background:rgba(180,70,20,.28);color:#ffe8d8}
 .aa-list .aa-ban{border:1px solid rgba(255,80,80,.45);background:rgba(160,30,30,.32);color:#ffd0d0}
+.aa-list .aa-bot{border:1px solid rgba(255,165,0,.55);background:rgba(230,120,0,.42);color:#fff1d6}
+.aa-list .aa-bot:hover{background:rgba(255,150,20,.55)}
 .aa-list .aa-acts{display:flex;gap:4px}
 .aa-list .aa-ip{font-variant-numeric:tabular-nums}
 .aa-list .aa-ip.masked{opacity:.55}
@@ -12225,6 +12227,15 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
         e.stopPropagation();
         const pid = Number(banBtn.getAttribute("data-ban-pid"));
         if (Number.isFinite(pid) && hasCap(CAP.BAN)) sendCmd(`/ban ${pid} ${val("aaBanSec", DEFAULT_BAN_SEC)}`);
+        return;
+      }
+      const botBtn = e.target.closest("[data-bot-pid]");
+      if (botBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const pid = Number(botBtn.getAttribute("data-bot-pid"));
+        const p = state.players.find((x) => x.pid === pid);
+        if (Number.isFinite(pid) && p && p.ip && p.ip !== "null" && p.ip !== "***" && hasCap(CAP.BAN)) sendCmd(`/banbot ${p.ip}`);
         return;
       }
       const lkBtn = e.target.closest("[data-lk-pid]");
@@ -12536,8 +12547,14 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
         ban.className = "aa-ban";
         ban.textContent = "Ban";
         ban.setAttribute("data-ban-pid", String(p.pid));
+        const bot = document.createElement("button");
+        bot.type = "button";
+        bot.className = "aa-bot";
+        bot.textContent = "Bot";
+        bot.setAttribute("data-bot-pid", String(p.pid));
         acts.appendChild(kick);
         acts.appendChild(ban);
+        acts.appendChild(bot);
       }
       tdKick.appendChild(acts);
 
@@ -12579,7 +12596,7 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
       tr.appendChild(tdIp);
 
       tr.addEventListener("click", (e) => {
-        if (e.target.closest("[data-kick-pid], [data-ban-pid], [data-lk-pid]")) return;
+        if (e.target.closest("[data-kick-pid], [data-ban-pid], [data-bot-pid], [data-lk-pid]")) return;
         state.selectedPid = p.pid;
         renderList();
         renderPlayerChrome();
@@ -15195,8 +15212,16 @@ async function preloadStaticLists(force = false) {
       }
     }
   }
-  var TOURNAMENT_PLAYERS = ["Vaas","Mnrve"];
-  var TOURNAMENT_WINNERS = ["Vaas","Mnrve"];
+  var TOURNAMENT_PLAYERS = ["Vaas","Mnrve","≈✯GΘ✯≈"];
+  var TOURNAMENT_WINNERS = ["Vaas","Mnrve","≈✯GΘ✯≈"];
+  var TOURNAMENT_STREAK_WINNERS = ["Vaas","Mnrve"];
+  function tournamentNameKey(name) {
+    return String(name || "").split("#")[0].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function isTournamentNameIn(list, name) {
+    const key = tournamentNameKey(name);
+    return !!key && list.some(entry => tournamentNameKey(entry) === key);
+  }
   var deps2 = {
     S: null,
     hooks: {}
@@ -15245,10 +15270,12 @@ async function preloadStaticLists(force = false) {
     const entryDiv = document.createElement("div");
     const lowerName = (name || "").toLowerCase();
     const cleanName = name.replace(/<[^>]*>/g, "");
-    const cleanNameLower = cleanName.toLowerCase();
-    const isTournamentPlayer = TOURNAMENT_PLAYERS.some(tourneyName => tourneyName.toLowerCase() === cleanNameLower);
-    const isWinner = TOURNAMENT_WINNERS.some(w => w.toLowerCase() === cleanNameLower);
+    const cleanNameLower = tournamentNameKey(cleanName);
+    const isTournamentPlayer = isTournamentNameIn(TOURNAMENT_PLAYERS, cleanName);
+    const isWinner = isTournamentNameIn(TOURNAMENT_WINNERS, cleanName);
+    const isStreakWinner = isTournamentNameIn(TOURNAMENT_STREAK_WINNERS, cleanName);
     const wintour = (S == null ? void 0 : S.wintour) || [];
+    const isWintourWinner = isTournamentNameIn(wintour, cleanName);
     const chatBackgrounds = (S == null ? void 0 : S.chatBackgrounds) || [];
     if (!isSystemLine && chatBackgrounds.includes(lowerName)) {
       entryDiv.className = "Lednick " + lowerName;
@@ -15316,19 +15343,21 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       ytLink.title = "YouTube канал";
       iconsContainer.appendChild(ytLink);
     }
-    if (!isSystemLine && wintour.includes(lowerName)) {
+    if (!isSystemLine && !isStreakWinner && (isWintourWinner || isWinner)) {
       const donateIcon = document.createElement("div");
       donateIcon.title = "Победитель Tournament";
       donateIcon.style.width = "18px";
       donateIcon.style.height = "18px";
+      donateIcon.style.marginRight = "4px";
       donateIcon.style.backgroundImage = "url(./photo/trophy1.png)";
       donateIcon.style.backgroundSize = "cover";
       donateIcon.style.display = "inline-block";
       iconsContainer.appendChild(donateIcon);
     }
-    if (!isSystemLine && isWinner) {
+    if (!isSystemLine && isStreakWinner) {
       const winnerIcon = document.createElement("div");
       winnerIcon.title = "Дважды подряд, победитель турнира FFA 2x2";
+      winnerIcon.style.marginRight = "4px";
       winnerIcon.style.width = "18px";
       winnerIcon.style.height = "18px";
       winnerIcon.style.backgroundImage = "url(./photo/trophy.png)";
@@ -17320,7 +17349,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       ...d
     };
   }
-  var DEFAULT_TRANSPARENT = [ "liqwid", "⟨本⟩ Itana.", "†Ĵώâ4ќâ†","g","Uroboros","ww","demons","nr","root","nomassforyou"];
+  var DEFAULT_TRANSPARENT = [ "liqwid", "⟨本⟩ Itana.", "†Ĵώâ4ќâ†","g","Uroboros","ww","demons","nr","root","nomassforyou","soundcloud"];
   function ensureNameSets(S) {
     if (!S.transparent) S.transparent = new Set(DEFAULT_TRANSPARENT.map(name => name.toLowerCase()));
     if (!S.invisible) {
@@ -21530,15 +21559,29 @@ function updateRegionOnlineTotals(totals) {
       ytLink.title = "YouTube канал";
       nameContainer.appendChild(ytLink);
     }
-    if (wintour.includes(lowerName)) {
+    const isTournamentWinner = isTournamentNameIn(wintour, lastMessage.name);
+    const isStreakTournamentWinner = isTournamentNameIn(TOURNAMENT_STREAK_WINNERS, lastMessage.name);
+    if (isTournamentWinner && !isStreakTournamentWinner) {
       const donateIcon = document.createElement("div");
       donateIcon.title = "Победитель Tournament";
       donateIcon.style.width = "18px";
       donateIcon.style.height = "18px";
+      donateIcon.style.marginRight = "4px";
       donateIcon.style.backgroundImage = "url(./photo/trophy1.png)";
       donateIcon.style.backgroundSize = "cover";
       donateIcon.style.display = "inline-block";
       nameContainer.appendChild(donateIcon);
+    }
+    if (isStreakTournamentWinner) {
+      const streakIcon = document.createElement("div");
+      streakIcon.title = "Дважды подряд, победитель турнира FFA 2x2";
+      streakIcon.style.width = "18px";
+      streakIcon.style.height = "18px";
+      streakIcon.style.marginRight = "4px";
+      streakIcon.style.backgroundImage = "url(./photo/trophy.png)";
+      streakIcon.style.backgroundSize = "cover";
+      streakIcon.style.display = "inline-block";
+      nameContainer.appendChild(streakIcon);
     }
     const nameDiv = document.createElement("div");
     nameDiv.className = "chatX_nick";
@@ -21552,7 +21595,7 @@ function updateRegionOnlineTotals(totals) {
       nameDiv.style.color = lastMessage.color || "#b8c0cc";
       avatar.style.border = `2px solid ${lastMessage.color}`;
       avatar.style.background = `${lastMessage.color}`;
-      nameDiv.title = wintour.includes(lowerName) ? `${lastMessage.pId} (Донатер)` : `${lastMessage.pId || 0}`;
+      nameDiv.title = (isTournamentWinner || isStreakTournamentWinner) ? `${lastMessage.pId} (Победитель турнира)` : `${lastMessage.pId || 0}`;
     }
     nameContainer.appendChild(nameDiv);
     msgDiv.appendChild(nameContainer);
