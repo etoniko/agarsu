@@ -17350,6 +17350,15 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     };
   }
   var DEFAULT_TRANSPARENT = [ "liqwid", "⟨本⟩ Itana.", "†Ĵώâ4ќâ†","g","Uroboros","ww","demons","nr","root","nomassforyou","soundcloud"];
+  var SKIN_PURCHASE_BLOCKED_NICKS = new Set(DEFAULT_TRANSPARENT.map(name => name.toLowerCase()));
+  var SKIN_PURCHASE_BLOCKED_MESSAGE = "Этому нику запрещено покупать скин на ник, нужна модерация!";
+  function isSkinPurchaseBlockedNick(nickname) {
+    const raw = String(nickname || "").trim().toLowerCase();
+    if (!raw) return false;
+    if (SKIN_PURCHASE_BLOCKED_NICKS.has(raw)) return true;
+    const clean = raw.replace(/\[|\]/g, "").trim();
+    return !!clean && SKIN_PURCHASE_BLOCKED_NICKS.has(clean);
+  }
   function ensureNameSets(S) {
     if (!S.transparent) S.transparent = new Set(DEFAULT_TRANSPARENT.map(name => name.toLowerCase()));
     if (!S.invisible) {
@@ -24149,6 +24158,13 @@ onReady(() => {
       showError("fileError", "Неподдерживаемый формат. Только PNG, JPG, GIF");
       return;
     }
+    if (isSkinPurchaseBlockedNick(nicknameInput.value)) {
+      fileInput.value = "";
+      previewContainer.classList.remove("has-image");
+      showError("fileError", SKIN_PURCHASE_BLOCKED_MESSAGE);
+      calculateCost();
+      return;
+    }
     previewSkin(file);
     previewContainer.classList.add("has-image");
     calculateCost();
@@ -24232,6 +24248,10 @@ onReady(() => {
     if (!nickHasPurchasedPass(nickname)) return STATS_BG_NEEDS_NICK_PASS;
     return "";
   }
+  function skinPurchaseBlockReason(nickname, hasSkin) {
+    if (!hasSkin) return "";
+    return isSkinPurchaseBlockedNick(nickname) ? SKIN_PURCHASE_BLOCKED_MESSAGE : "";
+  }
   function calculateCost() {
     const nickname = nicknameInput.value.trim();
     const password = passwordInput.value.trim();
@@ -24244,6 +24264,14 @@ onReady(() => {
     const hasStatsBg = wantsStatsBg && !!statsBgFile;
     const hasOrderItem = !!(password || file || invisibleNickCheckbox.checked || rotationNickCheckbox.checked || hasStatsBg);
     if (!nickname || isNicknameTaken || !hasOrderItem || !getAccountToken()) {
+      setReceiptVisible(false);
+      buyButton.disabled = true;
+      if (isPayStepOpen) closePayStep();
+      return;
+    }
+    const skinBlock = skinPurchaseBlockReason(nickname, !!file);
+    if (skinBlock) {
+      showError("formError", skinBlock);
       setReceiptVisible(false);
       buyButton.disabled = true;
       if (isPayStepOpen) closePayStep();
@@ -24338,6 +24366,11 @@ onReady(() => {
       showError("formError", "Выберите хотя бы пароль, скин или фон статистики");
       return;
     }
+    const skinBlock = skinPurchaseBlockReason(nickname, !!file);
+    if (skinBlock) {
+      showError("formError", skinBlock);
+      return;
+    }
     const statsBgBlock = statsBgPurchaseBlockReason(nickname, password, buyingStatsBg);
     if (statsBgBlock) {
       showError("formError", statsBgBlock);
@@ -24386,6 +24419,12 @@ onReady(() => {
     const hasStatsBg = !!(statsBgNickCheckbox && statsBgNickCheckbox.checked && statsBgFile);
     if (statsBgNickCheckbox && statsBgNickCheckbox.checked && !statsBgFile) {
       showError("formError", "Загрузите картинку фона статистики");
+      closePayStep();
+      return;
+    }
+    const skinBlock = skinPurchaseBlockReason(rawNickname, !!file);
+    if (skinBlock) {
+      showError("formError", skinBlock);
       closePayStep();
       return;
     }
@@ -24612,7 +24651,11 @@ onReady(() => {
       hideError("passwordError");
     }
     if (options.focusSkin) {
-      fileInput.click();
+      if (isSkinPurchaseBlockedNick(nickname)) {
+        showError("formError", SKIN_PURCHASE_BLOCKED_MESSAGE);
+      } else {
+        fileInput.click();
+      }
     }
     if (options.statsBg && statsBgInput) {
       statsBgInput.click();
