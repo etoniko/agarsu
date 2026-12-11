@@ -15248,7 +15248,7 @@ async function preloadStaticLists(force = false) {
     const cleanNameLower = cleanName.toLowerCase();
     const isTournamentPlayer = TOURNAMENT_PLAYERS.some(tourneyName => tourneyName.toLowerCase() === cleanNameLower);
     const isWinner = TOURNAMENT_WINNERS.some(w => w.toLowerCase() === cleanNameLower);
-    const donators = (S == null ? void 0 : S.donators) || [];
+    const wintour = (S == null ? void 0 : S.wintour) || [];
     const chatBackgrounds = (S == null ? void 0 : S.chatBackgrounds) || [];
     if (!isSystemLine && chatBackgrounds.includes(lowerName)) {
       entryDiv.className = "Lednick " + lowerName;
@@ -15316,12 +15316,12 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       ytLink.title = "YouTube канал";
       iconsContainer.appendChild(ytLink);
     }
-    if (!isSystemLine && donators.includes(lowerName)) {
+    if (!isSystemLine && wintour.includes(lowerName)) {
       const donateIcon = document.createElement("div");
-      donateIcon.title = "Данный игрок является спонсором Agar.su";
-      donateIcon.style.width = "19px";
-      donateIcon.style.height = "19px";
-      donateIcon.style.backgroundImage = "url(./photo/mod.png)";
+      donateIcon.title = "Победитель Tournament";
+      donateIcon.style.width = "18px";
+      donateIcon.style.height = "18px";
+      donateIcon.style.backgroundImage = "url(./photo/trophy1.png)";
       donateIcon.style.backgroundSize = "cover";
       donateIcon.style.display = "inline-block";
       iconsContainer.appendChild(donateIcon);
@@ -17280,7 +17280,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       lastStatsRenderKey: "",
       pointsLabel: null,
       Quad: null,
-      donators: null,
+      wintour: null,
       chatBackgrounds: null,
       admins: null,
       youtubers: null,
@@ -21143,7 +21143,7 @@ function updateRegionOnlineTotals(totals) {
     });
     return api;
   }
-  var DONATORS = ["☼k☼"];
+  var wintour = ["☼k☼"];
   var CHAT_BACKGROUNDS = ["bambule", "☼k☼","pulik","liquidator","ww","misunderstanding"];
   var ADMINS = ["root"];
   var MODERATORS = ["gabriel","jeff","sky","котек","грязная мачеха","west side","rin","нико"];
@@ -21530,12 +21530,12 @@ function updateRegionOnlineTotals(totals) {
       ytLink.title = "YouTube канал";
       nameContainer.appendChild(ytLink);
     }
-    if (DONATORS.includes(lowerName)) {
+    if (wintour.includes(lowerName)) {
       const donateIcon = document.createElement("div");
-      donateIcon.title = "Данный игрок является спонсором Agar.su";
-      donateIcon.style.width = "19px";
-      donateIcon.style.height = "19px";
-      donateIcon.style.backgroundImage = "url(./photo/mod.png)";
+      donateIcon.title = "Победитель Tournament";
+      donateIcon.style.width = "18px";
+      donateIcon.style.height = "18px";
+      donateIcon.style.backgroundImage = "url(./photo/trophy1.png)";
       donateIcon.style.backgroundSize = "cover";
       donateIcon.style.display = "inline-block";
       nameContainer.appendChild(donateIcon);
@@ -21552,7 +21552,7 @@ function updateRegionOnlineTotals(totals) {
       nameDiv.style.color = lastMessage.color || "#b8c0cc";
       avatar.style.border = `2px solid ${lastMessage.color}`;
       avatar.style.background = `${lastMessage.color}`;
-      nameDiv.title = DONATORS.includes(lowerName) ? `${lastMessage.pId} (Донатер)` : `${lastMessage.pId || 0}`;
+      nameDiv.title = wintour.includes(lowerName) ? `${lastMessage.pId} (Донатер)` : `${lastMessage.pId || 0}`;
     }
     nameContainer.appendChild(nameDiv);
     msgDiv.appendChild(nameContainer);
@@ -21659,7 +21659,7 @@ function updateRegionOnlineTotals(totals) {
   }
   function attachChat(S, hooks) {
     var _a, _b;
-    S.donators = DONATORS;
+    S.wintour = wintour;
     S.chatBackgrounds = CHAT_BACKGROUNDS;
     S.youtubers = YOUTUBERS;
     S.url_youtubers = URL_YOUTUBERS;
