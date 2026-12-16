@@ -18811,17 +18811,26 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       console.error("Ошибка обработки данных о топ-1 игроке:", error);
     }
   }
+var onlineLastSig = "";
 async function updateOnlineCount() {
   var _a, _b, _c;
+  if (document.hidden) return;
   let rows = [];
   try {
-    const res = await fetch(ONLINE_HUB_URL);
+    // cache: "no-cache" — браузер сам шлёт If-None-Match. Если цифры те же,
+    // сервер отвечает 304 без тела, и браузер отдаёт сохранённый ответ.
+    const res = await fetch(ONLINE_HUB_URL, { cache: "no-cache" });
+    if (res.status === 304) return;
     if (!res.ok) return;
     const data = await res.json();
     rows = Array.isArray(data.servers) ? data.servers : [];
   } catch (_) {
     return;
   }
+
+  const sig = rows.map(row => [row && row.id, Number(row && row.playing) || 0, Number(row && row.no_playing) || 0, Number(row && row.max) || 0].join(":")).join("|");
+  if (sig === onlineLastSig) return;
+  onlineLastSig = sig;
 
   let totalOnline = 0;
   for (const row of rows) {
