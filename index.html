@@ -14267,14 +14267,12 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   function showConnectVerifyOverlay(text) {
     const overlay = document.getElementById("connect-verify-overlay");
     hideReconnectPanel();
-    setConnectVerifyTransferVisible(true);
     if (overlay) overlay.style.display = "flex";
     setConnectVerifyText(text);
   }
   function hideConnectVerifyOverlay() {
     const overlay = document.getElementById("connect-verify-overlay");
     hideReconnectPanel();
-    setConnectVerifyTransferVisible(true);
     if (overlay) overlay.style.display = "none";
   }
   function setConnectVerifyText(text) {
@@ -14287,7 +14285,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   }
   function showReconnectPanel(message) {
     const overlay = document.getElementById("connect-verify-overlay");
-    setConnectVerifyTransferVisible(false);
     if (overlay) overlay.style.display = "flex";
     setConnectVerifyText(message || "Соединение с сервером потеряно.");
     const box = document.getElementById("connect-verify-reconnect");
