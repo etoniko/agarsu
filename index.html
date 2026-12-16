@@ -2350,7 +2350,7 @@ img.death {
 
 #rating .header-row, #rating .top-player {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: center;
     justify-items: stretch;
     column-gap: 0;
@@ -2448,17 +2448,6 @@ img.death {
     border-radius: 10px;
     font-weight: 400;
     color: #dbe5ff;
-    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
-}
-
-.top-player:hover {
-    background: rgba(1, 107, 239, 0.2);
-    transform: none;
-}
-
-.top-player:active {
-    transform: none;
-    background: rgba(1, 107, 239, 0.28);
 }
 
 .top-player:nth-child(1) {
@@ -4153,8 +4142,8 @@ img.skin-strip-anim {
     50% { opacity: .95; }
 }
 
-.monit-widget-row:hover {
-    background: rgba(91,140,255,.14);
+.monit-widget-row.has-statsbg {
+    background: linear-gradient(90deg, rgba(8,12,22,.86), rgba(8,12,22,.68)), var(--stats-row-bg) center / cover no-repeat;
 }
 
 .monit-widget-place {
@@ -7008,16 +6997,12 @@ img.skin-strip-anim {
     justify-items: center;
     height: 40px;
     box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
 }
 
-.top-playerwraper:hover {
-    background: rgba(1, 107, 239, 0.2);
-    transform: none;
-}
-
-.top-playerwraper:active {
-    transform: none;
-    background: rgba(1, 107, 239, 0.28);
+.top-playerwraper.has-statsbg {
+    background: linear-gradient(90deg, rgba(8,12,22,.86), rgba(8,12,22,.68)), var(--stats-row-bg) center / cover no-repeat;
 }
 
 .skinswraper {
@@ -8867,91 +8852,6 @@ html, body {
 
 .fi-eu { background-image: url("./photo/flags/eu.svg"); }
 
-#session-active-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(7, 12, 22, 0.82);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-}
-#session-active-overlay[hidden] {
-    display: none;
-}
-.session-active-card {
-    width: min(92vw, 420px);
-    padding: 28px 26px 22px;
-    border-radius: 22px;
-    text-align: center;
-    color: #e5edff;
-    border: 1px solid rgba(2, 212, 255, 0.18);
-    background: linear-gradient(165deg, #0f1a30 0%, #0a1224 55%, #0e172c 100%);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-}
-.session-active-card i {
-    font-size: 2.4em;
-    color: #02d4ff;
-    display: block;
-    margin-bottom: 10px;
-}
-#session-active-title {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-#session-active-text {
-    margin: 0 0 16px;
-    line-height: 1.45;
-    color: #c5d2e8;
-}
-#session-active-ok {
-    border: 0;
-    border-radius: 12px;
-    padding: 10px 22px;
-    background: #02d4ff;
-    color: #041018;
-    font-weight: 700;
-    cursor: pointer;
-}
-.settings-session-note {
-    margin: 0 0 12px;
-    color: #9fb0c8;
-    font-size: 13px;
-    line-height: 1.45;
-}
-.settings-session-current {
-    margin-bottom: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: rgba(2, 212, 255, 0.08);
-    color: #e5edff;
-    line-height: 1.4;
-}
-.settings-session-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 13px;
-    color: #d5e2f5;
-}
-.settings-session-empty {
-    color: #9fb0c8;
-    font-size: 13px;
-}
-.lk-sessions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.lk-sessions .restore-note {
-    margin: 0;
-}
-
 html {
   height: 100%;
   background: #070c16;
@@ -9494,10 +9394,6 @@ html.reduce-motion .overlays *::after {
                     <span data-en="Clans" data-tr="Klanlar" data-zh="氏族" data-ar="العشائر" data-es="Clanes" data-pl="Klany" data-de="Clans" data-uk="Клани">Кланы</span>
                     <span class="badge" id="badgeClan">0</span>
                   </button>
-                  <button id="tabSettings" type="button" class="tab">
-                    <i class="fas fa-gear"></i>
-                    <span data-en="Settings" data-tr="Ayarlar" data-zh="设置" data-ar="الإعدادات" data-es="Ajustes" data-pl="Ustawienia" data-de="Einstellungen" data-uk="Налаштування">Настройки</span>
-                  </button>
                 </div>
                 <button id="logoutButton" class="tab store-logout" onclick="logoutAccount()">
                   <i class="fas fa-right-from-bracket"></i>
@@ -9506,14 +9402,6 @@ html.reduce-motion .overlays *::after {
               </div>
               <div class="list-wrap store-list" id="nickWrap"><ul id="myNickList" class="list"></ul></div>
               <div class="list-wrap store-list" id="clanWrap" style="display:none;"><ul id="myClanList" class="list"></ul></div>
-              <div id="settingsWrap" class="store-settings-panel" style="display:none;">
-                <div class="lk-sessions" id="lkSessions">
-                  <div class="restore-title">Сессии</div>
-                  <p class="restore-note">Здесь все вкладки, которые сейчас открыты в этом кабинете.</p>
-                  <div id="session-current" class="settings-session-current">Войдите в личный кабинет, чтобы видеть входы.</div>
-                  <div id="session-logins" class="settings-session-list"></div>
-                </div>
-              </div>
             </div>
             <div id="authlog" class="store-auth">
 
@@ -9736,14 +9624,6 @@ html.reduce-motion .overlays *::after {
       <div id="connect-verify-reconnect" hidden>
         <button type="button" id="connect-verify-reconnect-btn" class="connect-verify-reconnect-btn" data-en="Reconnect" data-tr="Yeniden bağlan" data-zh="重新连接" data-ar="إعادة الاتصال" data-es="Reconectar" data-pl="Połącz ponownie" data-de="Erneut verbinden" data-uk="Перепідключитися">Переподключиться</button>
       </div>
-    </div>
-  </div>
-  <div id="session-active-overlay" hidden>
-    <div class="session-active-card" role="alertdialog" aria-labelledby="session-active-title">
-      <i class="fas fa-user-lock" aria-hidden="true"></i>
-      <div id="session-active-title">Активная сессия уже есть</div>
-      <p id="session-active-text">На этом аккаунте уже есть активная сессия. Выйдите из неё и закройте вкладку.</p>
-      <button type="button" id="session-active-ok">Понятно</button>
     </div>
   </div>
   </div>
@@ -18290,13 +18170,45 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     return v.toLocaleString("ru-RU");
   }
 
+  function statsProfileHref(id, nick) {
+    if (id != null && String(id).trim() !== "") {
+      return STATS_PROFILE_BASE + encodeURIComponent(String(id));
+    }
+    if (nick) return STATS_PAGE_URL + "?q=" + encodeURIComponent(nick);
+    return STATS_PAGE_URL;
+  }
+
   function openMonitPlayerProfile(id, nick) {
     if (id) {
-      window.open(STATS_PROFILE_BASE + encodeURIComponent(id), "_blank", "noopener");
+      window.open(statsProfileHref(id, nick), "_blank", "noopener");
       return;
     }
-    if (nick) {
-      window.open(STATS_PAGE_URL + "?q=" + encodeURIComponent(nick), "_blank", "noopener");
+    if (nick) window.open(statsProfileHref(null, nick), "_blank", "noopener");
+  }
+
+  var statsBgMapNow = {};
+
+  function setStatsBgMap(map) {
+    if (map && typeof map === "object" && Object.keys(map).length) statsBgMapNow = map;
+  }
+
+  /** Клиентская заливка строки фона статистики (statsbglist.txt) + тёмная плашка для читаемости. */
+  function applyStatsRowBg(el, nick) {
+    if (!el || !nick) return;
+    const url = statsBgUrlForNick(nick, statsBgMapNow);
+    if (!url) return;
+    const img = loadCachedImage(url);
+    if (!(img instanceof Image)) return;
+    const apply = () => {
+      if (!img.src || !img.naturalWidth) return;
+      el.style.setProperty("--stats-row-bg", 'url("' + img.src + '")');
+      el.classList.add("has-statsbg");
+    };
+    if (img.complete) {
+      if (img.naturalWidth) apply();
+      else img.addEventListener("load", apply, { once: true });
+    } else {
+      img.addEventListener("load", apply, { once: true });
     }
   }
 
@@ -18375,6 +18287,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       '<span class="monit-widget-place">#' + rank + "</span>" +
       '<span class="monit-widget-nick-slot"><span class="monit-widget-nick">' + monitEscapeHtml(r.nick || "—") + "</span></span>" +
       '<span class="monit-widget-mass">' + monitEscapeHtml(monitFmtScore(r.score)) + "</span>";
+    applyStatsRowBg(row, r.nick);
     return row;
   }
 
@@ -18435,7 +18348,11 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     monitSetStatus("загрузка…");
     try {
       const loader = makeBoardPageLoader(serverId, period, true);
-      const first = await loader(0, MONIT_PAGE_SIZE);
+      const [first, statsBgMap] = await Promise.all([
+        loader(0, MONIT_PAGE_SIZE),
+        loadStatsBgMap().catch(() => ({}))
+      ]);
+      setStatsBgMap(statsBgMap);
       if (reqId !== st.reqId || panel.hidden) return;
 
       const meta = first.meta || {};
@@ -18724,8 +18641,11 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   }
 
   function statsCreateLazyRow(S, player, index) {
-    const playerDiv = document.createElement("div");
+    const playerDiv = document.createElement("a");
     playerDiv.classList.add("top-playerwraper");
+    playerDiv.href = statsProfileHref(player.id, player.nick);
+    playerDiv.target = "_blank";
+    playerDiv.rel = "noopener";
     const rank = Number(player.rank) || index + 1;
     if (rank === 1) playerDiv.classList.add("is-top1");
     else if (rank === 2) playerDiv.classList.add("is-top2");
@@ -18746,6 +18666,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     playerDiv.appendChild(skinEl);
     const skinUrl = getSkinUrlForNick(S.skinList, player.nick);
     if (skinUrl) assignCachedBackground(skinEl, skinUrl);
+    applyStatsRowBg(playerDiv, player.nick);
     return playerDiv;
   }
 
@@ -19186,7 +19107,11 @@ function updateRegionOnlineTotals(totals) {
     };
     wHandle.chekstats = async function() {
       try {
-        const {obj} = await loadSkinListMap();
+        const [{obj}, statsBgMap] = await Promise.all([
+          loadSkinListMap(),
+          loadStatsBgMap().catch(() => ({}))
+        ]);
+        setStatsBgMap(statsBgMap);
         applySkinListToState(S, {
           obj
         });
@@ -19688,28 +19613,23 @@ function updateRegionOnlineTotals(totals) {
   function showNickClanTab(S, which) {
     const tabN = document.getElementById("tabNicknames");
     const tabC = document.getElementById("tabClans");
-    const tabS = document.getElementById("tabSettings");
     const nick = document.getElementById("nickWrap");
     const clan = document.getElementById("clanWrap");
-    const settings = document.getElementById("settingsWrap");
-    if (!tabN || !tabC || !tabS || !nick || !clan || !settings) return;
-    tabN.classList.toggle("active", which === "nicks");
-    tabC.classList.toggle("active", which === "clans");
-    tabS.classList.toggle("active", which === "settings");
-    nick.style.display = which === "nicks" ? "" : "none";
-    clan.style.display = which === "clans" ? "" : "none";
-    settings.style.display = which === "settings" ? "" : "none";
+    if (!tabN || !tabC || !nick || !clan) return;
+    const active = which === "clans" ? "clans" : "nicks";
+    tabN.classList.toggle("active", active === "nicks");
+    tabC.classList.toggle("active", active === "clans");
+    nick.style.display = active === "nicks" ? "" : "none";
+    clan.style.display = active === "clans" ? "" : "none";
     updateRestoreBlockVisibility(S);
   }
   function wireTabsOnce(S) {
     const wrap = document.getElementById("myNickClanTabs");
     const tabN = document.getElementById("tabNicknames");
     const tabC = document.getElementById("tabClans");
-    const tabS = document.getElementById("tabSettings");
-    if (!wrap || !tabN || !tabC || !tabS || wrap.dataset.wired) return;
+    if (!wrap || !tabN || !tabC || wrap.dataset.wired) return;
     tabN.onclick = () => showNickClanTab(S, "nicks");
     tabC.onclick = () => showNickClanTab(S, "clans");
-    tabS.onclick = () => showNickClanTab(S, "settings");
     wrap.dataset.wired = "1";
   }
   function hideAuthButtons() {
@@ -19883,8 +19803,6 @@ function updateRegionOnlineTotals(totals) {
       clearRestoreTimestamp();
       const block = document.getElementById("myNicknamesBlock");
       if (block) block.style.display = "none";
-      const settingsWrap = document.getElementById("settingsWrap");
-      if (settingsWrap) settingsWrap.style.display = "none";
       setRestoreStatus("");
       const nickList = document.getElementById("myNickList");
       const clanList = document.getElementById("myClanList");
