@@ -2473,15 +2473,15 @@ img.death {
     color: #cd7f32;
 }
 
-.top-playerwraper:nth-child(1) {
+.top-playerwraper.is-top1 {
     color: #ffd700;
 }
 
-.top-playerwraper:nth-child(2) {
+.top-playerwraper.is-top2 {
     color: #c0c0c0;
 }
 
-.top-playerwraper:nth-child(3) {
+.top-playerwraper.is-top3 {
     color: #cd7f32;
 }
 
@@ -4095,12 +4095,20 @@ img.skin-strip-anim {
 }
 
 .monit-widget-top {
-    max-height: 260px;
+    position: relative;
+    max-height: 280px;
     overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    scrollbar-width: none;
     border: 1px solid #2d3345;
     border-radius: 10px;
     background: rgba(0,0,0,.2);
+}
+
+.monit-widget-top::-webkit-scrollbar {
+    display: none;
 }
 
 .monit-widget-empty {
@@ -4110,34 +4118,12 @@ img.skin-strip-anim {
     text-align: center;
 }
 
-.monit-widget-more {
-    padding: 7px 8px;
+.monit-widget-status {
+    min-height: 14px;
+    margin-top: 6px;
     font-size: 11px;
     color: #8b93a7;
     text-align: center;
-    user-select: none;
-    cursor: pointer;
-}
-
-.monit-widget-more:hover {
-    color: #e8ecf4;
-}
-
-.monit-widget-top::-webkit-scrollbar {
-    width: 8px;
-}
-
-.monit-widget-top::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.monit-widget-top::-webkit-scrollbar-thumb {
-    background: #2d3345;
-    border-radius: 4px;
-}
-
-.monit-widget-top::-webkit-scrollbar-thumb:hover {
-    background: #3d4660;
 }
 
 .monit-widget-row {
@@ -4145,7 +4131,9 @@ img.skin-strip-anim {
     grid-template-columns: 36px minmax(0,1fr) 72px;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 8px;
     font-size: 12px;
     border-bottom: 1px solid rgba(45,51,69,.7);
     cursor: pointer;
@@ -4153,8 +4141,16 @@ img.skin-strip-anim {
     background: rgba(255,255,255,0.015);
 }
 
-.monit-widget-row:last-child {
-    border-bottom: 0;
+.lazy-list-ghost {
+    box-sizing: border-box;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid rgba(45,51,69,.35);
+    animation: lazyListGhostPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes lazyListGhostPulse {
+    0%, 100% { opacity: .5; }
+    50% { opacity: .95; }
 }
 
 .monit-widget-row:hover {
@@ -6972,7 +6968,31 @@ img.skin-strip-anim {
 
 #table-containerwraper {
     width: 100%;
-    overflow: scroll;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    position: relative;
+    scrollbar-width: none;
+}
+
+#table-containerwraper::-webkit-scrollbar {
+    display: none;
+}
+
+.headerstats, .header-rowwraper {
+    flex-shrink: 0;
+}
+
+.stats-lazy-status {
+    width: 100%;
+    flex-shrink: 0;
+    min-height: 14px;
+    font-size: 11px;
+    color: #8b93a7;
+    text-align: center;
 }
 
 .header-rowwraper {
@@ -6986,6 +7006,8 @@ img.skin-strip-anim {
     grid-template-columns: 1fr 3fr 1fr 1fr;
     align-items: center;
     justify-items: center;
+    height: 40px;
+    box-sizing: border-box;
 }
 
 .top-playerwraper:hover {
@@ -9767,6 +9789,7 @@ html.reduce-motion .overlays *::after {
     </div>
     <div class="monit-widget-err" id="monitWidgetErr" hidden></div>
     <div class="monit-widget-top" id="monitWidgetTop"></div>
+    <div class="monit-widget-status" id="monitWidgetStatus"></div>
     <div class="monit-widget-foot" id="monitWidgetFoot"></div>
   </div>
   <div class="score-info" id="score-info">
@@ -9892,6 +9915,7 @@ html.reduce-motion .overlays *::after {
         <div data-en="Skin" data-tr="Skin" data-zh="皮肤" data-ar="الجلد" data-es="Skin" data-pl="Skin" data-de="Skin" data-uk="Скін">Скин</div>
       </div>
       <div id="table-containerwraper"></div>
+      <div class="stats-lazy-status" id="statsLazyStatus"></div>
     </div>
   </div>
   <div id="freeze">Pause <i class="inl-16 fa fa-pause"></i></div>
@@ -9926,6 +9950,7 @@ html.reduce-motion .overlays *::after {
   <script>
 window.renderDeathBanner = window.renderDeathBanner || function () {};
       window.trackPlayGoal = window.trackPlayGoal || function () {};
+try { localStorage.removeItem("agar_stats_feed_since"); } catch (e) {}
 
 (function () {
   var LANGS = ['ru','en','uk','tr','zh','ar','es','pl','de'];
@@ -17886,17 +17911,348 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   var STATS_PROFILE_BASE = "https://agar.su/stats/users/?id=";
   var STATS_CLAN_PROFILE_BASE = "https://agar.su/stats/clans/?id=";
 
-  var MONIT_PAGE_SIZE = 15;
+  var LAZY_PAGE_SIZE = 30;
+
+  function lazyRaf(fn) {
+    if (typeof requestAnimationFrame === "function") return requestAnimationFrame(fn);
+    return setTimeout(fn, 16);
+  }
+
+  function lazyCancelRaf(id) {
+    if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(id);
+    else clearTimeout(id);
+  }
+
+  /**
+   * Общий виртуальный список для топа игроков (виджет и таблица статистики).
+   * В DOM живут только строки из видимой области (+ запас), данные приходят
+   * страницами по мере прокрутки; уже полученные страницы повторно не грузятся.
+   */
+  function createLazyList(opts) {
+    var scroller = opts.scroller;
+    if (!scroller) return null;
+    var rowHeight = Math.max(1, Number(opts.rowHeight) || 30);
+    var overscan = opts.overscan == null ? 3 : Math.max(0, Number(opts.overscan) || 0);
+    var pageSize = Math.max(1, Number(opts.pageSize) || LAZY_PAGE_SIZE);
+    var loadPage = typeof opts.loadPage === "function" ? opts.loadPage : null;
+    var renderRow = opts.renderRow;
+    var renderPlaceholder = opts.renderPlaceholder || function () {
+      var el = document.createElement("div");
+      el.className = "lazy-list-ghost";
+      return el;
+    };
+    var onUpdate = opts.onUpdate || function () {};
+    var onError = opts.onError || function () {};
+    var onPage = opts.onPage || function () {};
+
+    var rows = [];
+    var total = null;
+    var hasMore = true;
+    var meta = null;
+    var generation = 0;
+    var destroyed = false;
+    var pendingOffset = null;
+    var mounted = {};
+    var rafId = 0;
+
+    var spacer = document.createElement("div");
+    spacer.className = "lazy-list-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    spacer.style.cssText = "width:1px;pointer-events:none;height:0px;";
+    scroller.classList.add("lazy-list");
+    scroller.innerHTML = "";
+    scroller.appendChild(spacer);
+
+    function getTotal() { return total == null ? 0 : Math.max(0, total); }
+
+    function loadedCount() {
+      var n = 0;
+      for (var i = 0; i < rows.length; i++) if (rows[i] !== undefined) n++;
+      return n;
+    }
+
+    function updateSpacer() {
+      spacer.style.height = (getTotal() * rowHeight) + "px";
+    }
+
+    function getVisible() {
+      var t = getTotal();
+      if (!t) return { from: 0, to: 0 };
+      var st = Math.max(0, Number(scroller.scrollTop) || 0);
+      var vh = Math.max(rowHeight, Number(scroller.clientHeight) || rowHeight);
+      return {
+        from: Math.min(t, Math.floor(st / rowHeight) + 1),
+        to: Math.min(t, Math.floor((st + vh - 1) / rowHeight) + 1)
+      };
+    }
+
+    function getState() {
+      var vis = getVisible();
+      return {
+        total: getTotal(),
+        loaded: loadedCount(),
+        from: vis.from,
+        to: vis.to,
+        loading: pendingOffset !== null || (total === null && hasMore)
+      };
+    }
+
+    function applyPage(offset, resp) {
+      resp = resp || {};
+      var items = Array.isArray(resp.items) ? resp.items : [];
+      for (var i = 0; i < items.length; i++) rows[offset + i] = items[i];
+      if (resp.meta) meta = resp.meta;
+      var t = Number(resp.total);
+      if (Number.isFinite(t) && t >= 0) total = t;
+      else if (total == null) total = offset + items.length;
+      hasMore = resp.hasMore !== false && items.length > 0;
+      if (!hasMore) {
+        var end = offset + items.length;
+        if (total == null || total > end) total = end;
+      }
+      updateSpacer();
+      onPage(resp, offset);
+    }
+
+    function removeMounted(index) {
+      var m = mounted[index];
+      if (!m) return;
+      if (m.el && m.el.parentNode === scroller) scroller.removeChild(m.el);
+      delete mounted[index];
+    }
+
+    function clearMounted() {
+      for (var k in mounted) removeMounted(Number(k));
+    }
+
+    function windowFor(t) {
+      if (!t) return { start: 0, end: -1 };
+      var st = Math.max(0, Number(scroller.scrollTop) || 0);
+      var vh = Math.max(rowHeight, Number(scroller.clientHeight) || rowHeight);
+      var first = Math.floor(st / rowHeight);
+      var visible = Math.ceil(vh / rowHeight) + 1;
+      return {
+        start: Math.max(0, first - overscan),
+        end: Math.min(t - 1, first + visible + overscan)
+      };
+    }
+
+    function createMounted(index) {
+      var item = rows[index];
+      var ghost = item === undefined;
+      var el = ghost ? renderPlaceholder(index) : renderRow(item, index);
+      if (!el) return null;
+      el.classList.add("lazy-list-row");
+      if (ghost) el.classList.add("lazy-list-ghost");
+      el.style.position = "absolute";
+      el.style.left = "0";
+      el.style.right = "0";
+      el.style.top = (index * rowHeight) + "px";
+      el.style.height = rowHeight + "px";
+      el.style.boxSizing = "border-box";
+      el.dataset.lazyIndex = String(index);
+      return { el: el, ghost: ghost };
+    }
+
+    function render() {
+      if (destroyed) return;
+      var win = windowFor(getTotal());
+      for (var key in mounted) {
+        var idx = Number(key);
+        if (idx < win.start || idx > win.end) removeMounted(idx);
+      }
+      for (var i = win.start; i <= win.end; i++) {
+        var cur = mounted[i];
+        var ghostNow = rows[i] === undefined;
+        if (cur) {
+          if (cur.ghost === ghostNow) continue;
+          removeMounted(i);
+        }
+        var m = createMounted(i);
+        if (m) {
+          scroller.appendChild(m.el);
+          mounted[i] = m;
+        }
+      }
+      if (hasMore) ensureLoaded();
+      onUpdate(getState());
+    }
+
+    function scheduleRender() {
+      if (rafId || destroyed) return;
+      rafId = lazyRaf(function () {
+        rafId = 0;
+        render();
+      });
+    }
+
+    function ensureLoaded() {
+      if (destroyed || !loadPage || pendingOffset !== null || !hasMore) return;
+      var t = getTotal();
+      if (t === 0) {
+        if (total === null) requestPage(0);
+        return;
+      }
+      var win = windowFor(t);
+      if (win.end < win.start) return;
+      for (var i = win.start; i <= win.end; i++) {
+        if (rows[i] === undefined) {
+          requestPage(Math.floor(i / pageSize) * pageSize);
+          return;
+        }
+      }
+    }
+
+    function requestPage(offset) {
+      if (destroyed || !loadPage || pendingOffset !== null) return;
+      var gen = generation;
+      pendingOffset = offset;
+      Promise.resolve()
+        .then(function () { return loadPage(offset, pageSize); })
+        .then(function (resp) {
+          if (destroyed || gen !== generation) return;
+          pendingOffset = null;
+          applyPage(offset, resp);
+          render();
+        }, function (err) {
+          if (destroyed || gen !== generation) return;
+          pendingOffset = null;
+          onUpdate(getState());
+          onError(err);
+        });
+    }
+
+    function onScroll() {
+      scheduleRender();
+    }
+
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+
+    var resizeObs = null;
+    if (typeof ResizeObserver === "function") {
+      resizeObs = new ResizeObserver(function () { scheduleRender(); });
+      try { resizeObs.observe(scroller); } catch (e) { resizeObs = null; }
+    }
+
+    /** Тихий refetch видимых строк без сброса позиции прокрутки. */
+    function refresh() {
+      if (destroyed) return;
+      generation++;
+      pendingOffset = null;
+      rows = [];
+      hasMore = true;
+      if (!(total > 0)) total = null;
+      clearMounted();
+      render();
+    }
+
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      generation++;
+      if (rafId) {
+        lazyCancelRaf(rafId);
+        rafId = 0;
+      }
+      scroller.removeEventListener("scroll", onScroll);
+      if (resizeObs) {
+        try { resizeObs.disconnect(); } catch (e) {}
+        resizeObs = null;
+      }
+      clearMounted();
+      scroller.innerHTML = "";
+      scroller.scrollTop = 0;
+      scroller.classList.remove("lazy-list");
+    }
+
+    if (opts.initial && Array.isArray(opts.initial.items)) {
+      applyPage(Number(opts.initial.offset) || 0, opts.initial);
+    }
+    render();
+    scheduleRender();
+
+    return {
+      getState: getState,
+      getMeta: function () { return meta; },
+      refresh: refresh,
+      destroy: destroy
+    };
+  }
+
+  /**
+   * Загрузчик страниц доски сервера (/api/server/{id}).
+   * Если сервер старый и не умеет offset/total/hasMore — один раз забирает
+   * полный список и дальше отдаёт его кусками из памяти.
+   */
+  function makeBoardPageLoader(serverId, period, compact) {
+    var useCompact = compact !== false;
+    var legacyPromise = null;
+
+    function legacyAll() {
+      if (!legacyPromise) {
+        legacyPromise = monitFetchPage(serverId, period, 0, 10000, useCompact).then(function (all) {
+          var items = (Array.isArray(all.players) ? all.players : []).filter(function (p) {
+            return p && p.nick;
+          });
+          return { items: items, meta: all };
+        });
+      }
+      return legacyPromise;
+    }
+
+    function legacySlice(offset, limit) {
+      return legacyAll().then(function (full) {
+        var slice = full.items.slice(offset, offset + limit);
+        return {
+          items: slice,
+          total: full.items.length,
+          hasMore: offset + slice.length < full.items.length && slice.length > 0,
+          meta: full.meta
+        };
+      });
+    }
+
+    return function (offset, limit) {
+      if (legacyPromise) return legacySlice(offset, limit);
+      return monitFetchPage(serverId, period, offset, limit, useCompact).then(function (data) {
+        if (data && data.hasMore === undefined && data.total === undefined) {
+          return legacySlice(offset, limit);
+        }
+        var items = (Array.isArray(data.players) ? data.players : []).filter(function (p) {
+          return p && p.nick;
+        });
+        var totalNum = Number(data.total);
+        var total = Number.isFinite(totalNum) && totalNum >= 0 ? totalNum : offset + items.length;
+        return {
+          items: items,
+          total: total,
+          hasMore: !!data.hasMore && items.length > 0,
+          meta: data
+        };
+      });
+    };
+  }
+
+  function monitFetchPage(serverId, period, offset, limit, compact) {
+    var url = STATS_API + "/api/server/" + encodeURIComponent(serverId) +
+      "?period=" + encodeURIComponent(period) +
+      "&offset=" + encodeURIComponent(offset) +
+      "&limit=" + encodeURIComponent(limit) +
+      "&playersOnly=1" + (compact !== false ? "&compact=1" : "");
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  var MONIT_PAGE_SIZE = LAZY_PAGE_SIZE;
+  var MONIT_ROW_HEIGHT = 28;
   var MONIT_PERIOD_LABELS = { today: "сегодня", yesterday: "вчера", year: "за год", alltime: "за всё время" };
   var monitWidgetState = {
     period: "today",
     reqId: 0,
-    serverId: null,
+    list: null,
     updatedAt: null,
-    total: 0,
-    loaded: 0,
-    done: true,
-    loadingMore: false,
     agoTimer: null
   };
 
@@ -17944,91 +18300,43 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
   }
 
-  function monitSetMore(text) {
-    const more = document.getElementById("monitWidgetMore");
-    if (more) more.textContent = text || "";
+  function monitSetStatus(text) {
+    const el = document.getElementById("monitWidgetStatus");
+    if (el) el.textContent = text || "";
   }
 
-  function monitUpdateMoreEl(st) {
-    if (st.done) {
-      monitSetMore(st.total && st.loaded >= st.total ? "Показаны все игроки: " + st.total : "Показаны все игроки");
-    } else {
-      monitSetMore("Прокрутите вниз или нажмите, чтобы загрузить ещё");
+  function monitUpdateStatus(state) {
+    if (!state || !state.total) {
+      monitSetStatus(state && state.loading ? "загрузка…" : "");
+      return;
     }
-  }
-
-  var monitMoreObserver = null;
-  function monitDisconnectObserver() {
-    if (monitMoreObserver) {
-      monitMoreObserver.disconnect();
-      monitMoreObserver = null;
+    if (state.from <= 1 && state.to >= state.total) {
+      monitSetStatus("Всего: " + state.total);
+      return;
     }
-  }
-
-  function monitRequestMore() {
-    const st = monitWidgetState;
-    const panel = document.getElementById("monit-widget");
-    if (!panel || panel.hidden || st.loadingMore || st.done || !st.serverId) return;
-    loadMonitMore();
-  }
-
-  function monitObserveMore() {
-    if (typeof IntersectionObserver !== "function") return;
-    const box = document.getElementById("monitWidgetTop");
-    const more = document.getElementById("monitWidgetMore");
-    monitDisconnectObserver();
-    if (!box || !more) return;
-    monitMoreObserver = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        if (e && e.isIntersecting) {
-          monitRequestMore();
-          return;
-        }
-      }
-    }, { root: box, rootMargin: "0px 0px 80px 0px", threshold: 0 });
-    monitMoreObserver.observe(more);
-  }
-
-  function monitCreateRow(r) {
-    const row = document.createElement("div");
-    row.className = "monit-widget-row";
-    row.dataset.id = r.id != null ? String(r.id) : "";
-    row.dataset.nick = r.nick || "—";
-    row.innerHTML =
-      '<span class="monit-widget-place">#' + (Number(r.rank) || 0) + "</span>" +
-      '<span class="monit-widget-nick-slot"><span class="monit-widget-nick">' + monitEscapeHtml(r.nick || "—") + "</span></span>" +
-      '<span class="monit-widget-mass">' + monitEscapeHtml(monitFmtScore(r.score)) + "</span>";
-    return row;
-  }
-
-  function ensureMonitMoreEl(box) {
-    let more = document.getElementById("monitWidgetMore");
-    if (!more) {
-      more = document.createElement("div");
-      more.id = "monitWidgetMore";
-      more.className = "monit-widget-more";
-    }
-    box.appendChild(more);
-    return more;
-  }
-
-  function monitAppendRows(players) {
-    const box = document.getElementById("monitWidgetTop");
-    if (!box) return;
-    const more = ensureMonitMoreEl(box);
-    const frag = document.createDocumentFragment();
-    for (const r of players || []) frag.appendChild(monitCreateRow(r));
-    box.insertBefore(frag, more);
+    monitSetStatus(
+      "Показаны " + state.from + "–" + state.to + " из " + state.total +
+      (state.to < state.total ? " · листайте вниз" : "")
+    );
   }
 
   function monitRenderEmpty(text) {
     const box = document.getElementById("monitWidgetTop");
     if (!box) return;
+    box.classList.remove("lazy-list");
     box.innerHTML = "";
     const div = document.createElement("div");
     div.className = "monit-widget-empty";
     div.textContent = text;
     box.appendChild(div);
+  }
+
+  function monitDestroyList() {
+    const st = monitWidgetState;
+    if (st.list) {
+      try { st.list.destroy(); } catch (e) {}
+      st.list = null;
+    }
   }
 
   function monitStopAgoTimer() {
@@ -18057,16 +18365,17 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     monitWidgetState.agoTimer = setInterval(monitUpdateFootAgo, 30000);
   }
 
-  function monitFetchPage(serverId, period, offset, limit) {
-    const url = STATS_API + "/api/server/" + encodeURIComponent(serverId) +
-      "?period=" + encodeURIComponent(period) +
-      "&offset=" + encodeURIComponent(offset) +
-      "&limit=" + encodeURIComponent(limit) +
-      "&playersOnly=1&compact=1";
-    return fetch(url).then(res => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    });
+  function monitCreateRow(r, index) {
+    const row = document.createElement("div");
+    row.className = "monit-widget-row";
+    row.dataset.id = r.id != null ? String(r.id) : "";
+    row.dataset.nick = r.nick || "—";
+    const rank = Number(r.rank) || index + 1;
+    row.innerHTML =
+      '<span class="monit-widget-place">#' + rank + "</span>" +
+      '<span class="monit-widget-nick-slot"><span class="monit-widget-nick">' + monitEscapeHtml(r.nick || "—") + "</span></span>" +
+      '<span class="monit-widget-mass">' + monitEscapeHtml(monitFmtScore(r.score)) + "</span>";
+    return row;
   }
 
   function currentMonitServerId() {
@@ -18098,13 +18407,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     const reqId = ++st.reqId;
 
     monitStopAgoTimer();
-    monitDisconnectObserver();
-    st.loadingMore = false;
-    st.serverId = null;
+    monitDestroyList();
     st.updatedAt = null;
-    st.total = 0;
-    st.loaded = 0;
-    st.done = true;
     if (errEl) {
       errEl.hidden = true;
       errEl.textContent = "";
@@ -18112,9 +18416,11 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (titleEl) titleEl.textContent = "Топ по массе";
     if (footEl) footEl.innerHTML = "";
     if (box) {
+      box.classList.remove("lazy-list");
       box.innerHTML = "";
       box.scrollTop = 0;
     }
+    monitSetStatus("");
 
     const serverId = currentMonitServerId();
     if (!serverId) {
@@ -18126,100 +18432,55 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       return;
     }
 
+    monitSetStatus("загрузка…");
     try {
-      let data = await monitFetchPage(serverId, period, 0, MONIT_PAGE_SIZE);
+      const loader = makeBoardPageLoader(serverId, period, true);
+      const first = await loader(0, MONIT_PAGE_SIZE);
       if (reqId !== st.reqId || panel.hidden) return;
 
-      const serverName = data.name || serverId;
-      if (data.kind !== "mass") {
+      const meta = first.meta || {};
+      const serverName = meta.name || serverId;
+      if (meta.kind && meta.kind !== "mass") {
         if (titleEl) titleEl.textContent = serverName + " · топ";
+        monitSetStatus("");
         monitRenderEmpty("Топ по массе доступен только на серверах с массой");
         return;
       }
-
-      // Старый бэкенд без пагинации (нет total/hasMore) — забираем список целиком.
-      if (data.hasMore === undefined && data.total === undefined) {
-        data = await monitFetchPage(serverId, period, 0, 10000);
-        if (reqId !== st.reqId || panel.hidden) return;
-      }
-
-      const players = (Array.isArray(data.players) ? data.players : []).filter(p => p && p.nick);
-      const total = Number(data.total);
-      st.serverId = serverId;
-      st.total = Number.isFinite(total) && total > 0 ? total : players.length;
-      st.loaded = players.length;
-      st.done = data.hasMore === false || players.length === 0 ||
-        st.loaded >= st.total || players.length % MONIT_PAGE_SIZE !== 0;
       if (titleEl) titleEl.textContent = serverName + " · топ по массе";
 
-      if (!players.length) {
+      const items = Array.isArray(first.items) ? first.items : [];
+      if (!items.length) {
+        monitSetStatus("");
         monitRenderEmpty("Пока нет игроков за этот период");
-      } else {
-        if (box) {
-          box.innerHTML = "";
-          monitAppendRows(players);
-          ensureMonitMoreEl(box);
-          box.scrollTop = 0;
-        }
-        monitUpdateMoreEl(st);
-        monitObserveMore();
+        return;
       }
-      monitSetFoot(data.updatedAt);
+
+      st.list = createLazyList({
+        scroller: box,
+        rowHeight: MONIT_ROW_HEIGHT,
+        overscan: 3,
+        pageSize: MONIT_PAGE_SIZE,
+        loadPage: loader,
+        initial: { offset: 0, items: items, total: first.total, hasMore: first.hasMore, meta: meta },
+        renderRow: function (item, index) { return monitCreateRow(item, index); },
+        onUpdate: function (state) {
+          if (reqId !== st.reqId) return;
+          monitUpdateStatus(state);
+        },
+        onError: function () {
+          if (reqId !== st.reqId || panel.hidden) return;
+          monitSetStatus("Ошибка загрузки — прокрутите вниз ещё раз");
+        }
+      });
+      monitSetFoot(meta.updatedAt);
     } catch (e) {
       if (reqId !== st.reqId) return;
+      monitSetStatus("");
       monitRenderEmpty("Не удалось загрузить топ");
       if (errEl) {
         errEl.hidden = false;
         errEl.textContent = "Не удалось загрузить топ: " + (e.message || e);
       }
-    }
-  }
-
-  async function loadMonitMore() {
-    const st = monitWidgetState;
-    const panel = document.getElementById("monit-widget");
-    const box = document.getElementById("monitWidgetTop");
-    if (!panel || panel.hidden || !box) return;
-    if (st.loadingMore || st.done || !st.serverId) return;
-    const reqId = st.reqId;
-    const period = st.period;
-    st.loadingMore = true;
-    monitSetMore("Загрузка…");
-    let failed = false;
-    try {
-      const data = await monitFetchPage(st.serverId, period, st.loaded, MONIT_PAGE_SIZE);
-      if (reqId !== st.reqId || panel.hidden) return;
-      const raw = Array.isArray(data.players) ? data.players : [];
-      const fresh = raw.filter(p => p && p.nick && (Number(p.rank) || 0) > st.loaded);
-      const total = Number(data.total);
-      if (Number.isFinite(total) && total > 0) st.total = total;
-      if (fresh.length) {
-        monitAppendRows(fresh);
-        st.loaded += fresh.length;
-      }
-      st.done = data.hasMore === false || raw.length === 0 || fresh.length === 0 ||
-        raw.length < MONIT_PAGE_SIZE || (st.total > 0 && st.loaded >= st.total);
-      if (data.updatedAt && data.updatedAt !== st.updatedAt) monitSetFoot(data.updatedAt);
-    } catch (e) {
-      if (reqId !== st.reqId) return;
-      failed = true;
-    } finally {
-      if (reqId === st.reqId) {
-        st.loadingMore = false;
-        if (failed) monitSetMore("Ошибка загрузки — прокрутите вниз ещё раз или нажмите");
-        else monitUpdateMoreEl(st);
-        monitObserveMore();
-      }
-    }
-  }
-
-  function onMonitTopScroll() {
-    const box = document.getElementById("monitWidgetTop");
-    if (!box) return;
-    const st = monitWidgetState;
-    if (st.loadingMore || st.done || !st.serverId) return;
-    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 80) {
-      loadMonitMore();
     }
   }
 
@@ -18236,13 +18497,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     panel.hidden = true;
     const st = monitWidgetState;
     st.reqId++;
-    monitDisconnectObserver();
-    st.loadingMore = false;
-    st.done = true;
-    st.serverId = null;
+    monitDestroyList();
     st.updatedAt = null;
-    st.total = 0;
-    st.loaded = 0;
     monitStopAgoTimer();
     const box = document.getElementById("monitWidgetTop");
     if (box) {
@@ -18251,6 +18507,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     const footEl = document.getElementById("monitWidgetFoot");
     if (footEl) footEl.innerHTML = "";
+    monitSetStatus("");
     const errEl = document.getElementById("monitWidgetErr");
     if (errEl) {
       errEl.hidden = true;
@@ -18293,13 +18550,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     if (topBox && !topBox._monitBound) {
       topBox._monitBound = true;
-      topBox.addEventListener("scroll", onMonitTopScroll, { passive: true });
       topBox.addEventListener("wheel", ev => ev.stopPropagation(), { passive: true });
       topBox.addEventListener("click", ev => {
-        if (ev.target.closest(".monit-widget-more")) {
-          monitRequestMore();
-          return;
-        }
         const row = ev.target.closest(".monit-widget-row[data-nick]");
         if (!row) return;
         openMonitPlayerProfile(row.getAttribute("data-id"), row.getAttribute("data-nick"));
@@ -18445,7 +18697,60 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (mod10 >= 2 && mod10 <= 4) return n + " очка";
     return n + " очков";
   }
+  var statsLazyList = null;
+  var statsLazyKey = "";
+
+  function destroyStatsLazy() {
+    if (statsLazyList) {
+      try { statsLazyList.destroy(); } catch (e) {}
+      statsLazyList = null;
+    }
+    statsLazyKey = "";
+  }
+
+  function statsUpdateLazyStatus(state) {
+    const el = document.getElementById("statsLazyStatus");
+    if (!el) return;
+    if (!state || !state.total) {
+      el.textContent = state && state.loading ? "Загрузка…" : "";
+      return;
+    }
+    if (state.from <= 1 && state.to >= state.total) {
+      el.textContent = "Всего: " + state.total;
+      return;
+    }
+    el.textContent = "Показаны " + state.from + "–" + state.to + " из " + state.total +
+      (state.to < state.total ? " · листайте вниз" : "");
+  }
+
+  function statsCreateLazyRow(S, player, index) {
+    const playerDiv = document.createElement("div");
+    playerDiv.classList.add("top-playerwraper");
+    const rank = Number(player.rank) || index + 1;
+    if (rank === 1) playerDiv.classList.add("is-top1");
+    else if (rank === 2) playerDiv.classList.add("is-top2");
+    else if (rank === 3) playerDiv.classList.add("is-top3");
+    if (player.time) playerDiv.setAttribute("title", player.time);
+    playerDiv.dataset.skinNick = player.nick || "";
+    const rankEl = document.createElement("div");
+    rankEl.textContent = String(rank);
+    const nickEl = document.createElement("div");
+    nickEl.textContent = player.nick || "";
+    const scoreEl = document.createElement("div");
+    scoreEl.textContent = player.score != null ? String(player.score) : "";
+    const skinEl = document.createElement("div");
+    skinEl.className = "skinswraper";
+    playerDiv.appendChild(rankEl);
+    playerDiv.appendChild(nickEl);
+    playerDiv.appendChild(scoreEl);
+    playerDiv.appendChild(skinEl);
+    const skinUrl = getSkinUrlForNick(S.skinList, player.nick);
+    if (skinUrl) assignCachedBackground(skinEl, skinUrl);
+    return playerDiv;
+  }
+
   function displayStats(S, stats) {
+    if (statsLazyList) destroyStatsLazy();
     const renderKey = JSON.stringify(stats);
     if (renderKey === S.lastStatsRenderKey) return;
     S.lastStatsRenderKey = renderKey;
@@ -18881,27 +19186,54 @@ function updateRegionOnlineTotals(totals) {
         const period = (periodEl && periodEl.value) || "today";
         if (!serverId) {
           console.warn("chekstats: unknown official server", S.SELECTED_SERVER || S.CONNECTION_URL);
+          destroyStatsLazy();
           displayStats(S, []);
+          const statusEl = document.getElementById("statsLazyStatus");
+          if (statusEl) statusEl.textContent = "";
           return;
         }
         updateDeathScoreLabel(serverId);
-        const statsUrl = STATS_API + "/api/server/" + encodeURIComponent(serverId) +
-          "?period=" + encodeURIComponent(period) + "&limit=500";
-        const response = await fetch(statsUrl);
-        if (!response.ok) {
-          throw new Error(`Ошибка запроса: ${response.status}`);
+
+        const key = serverId + "|" + period;
+        if (statsLazyList && statsLazyKey === key) {
+          // Тот же сервер и период: тихо обновляем только видимые строки, скролл не сбрасываем.
+          statsLazyList.refresh();
+          return;
         }
-        const payload = await response.json();
-        if (payload && payload.scoreLabel) {
-          const el = document.getElementById("deathScoreLabel");
-          if (el) el.textContent = payload.scoreLabel;
-        } else {
-          updateDeathScoreLabel(serverId);
-        }
-        const stat = Array.isArray(payload.players) ? payload.players : [];
-        loadTopPlayerData2(S, stat, hooks);
+        destroyStatsLazy();
+        const box = document.getElementById("table-containerwraper");
+        if (!box) return;
+        box.innerHTML = "";
+        box.scrollTop = 0;
         invalidateStatsRenderCaches(S);
-        await fetchStats(S, stat);
+        const statusEl = document.getElementById("statsLazyStatus");
+        if (statusEl) statusEl.textContent = "Загрузка…";
+        statsLazyKey = key;
+        statsLazyList = createLazyList({
+          scroller: box,
+          rowHeight: 40,
+          overscan: 2,
+          pageSize: LAZY_PAGE_SIZE,
+          loadPage: makeBoardPageLoader(serverId, period, true),
+          renderRow: function (player, index) { return statsCreateLazyRow(S, player, index); },
+          onUpdate: statsUpdateLazyStatus,
+          onPage: function (resp, offset) {
+            if (offset !== 0) return;
+            const meta = resp.meta || {};
+            if (meta.scoreLabel) {
+              const labelEl = document.getElementById("deathScoreLabel");
+              if (labelEl) labelEl.textContent = meta.scoreLabel;
+            } else {
+              updateDeathScoreLabel(serverId);
+            }
+            const items = Array.isArray(resp.items) ? resp.items : [];
+            loadTopPlayerData2(S, items, hooks);
+          },
+          onError: function () {
+            const el = document.getElementById("statsLazyStatus");
+            if (el) el.textContent = "Не удалось загрузить — прокрутите вниз ещё раз";
+          }
+        });
       } catch (error) {
         console.error("Ошибка загрузки данных о топ-1 игроке:", error);
       }
