@@ -3334,22 +3334,22 @@ body {
     flex-shrink: 0;
 }
 
-#table-container, #myNicknamesBlock .list, #shop .shop-container, .friends-list, .friends-search-results, #myNicknamesBlock .store-settings-panel {
+#table-container, #myNicknamesBlock .list, #shop .shop-container, #myNicknamesBlock .store-settings-panel {
     scrollbar-width: thin;
     scrollbar-color: #5c6b88 transparent;
 }
 
-#table-container::-webkit-scrollbar, #myNicknamesBlock .list::-webkit-scrollbar, #shop .shop-container::-webkit-scrollbar, .friends-list::-webkit-scrollbar, .friends-search-results::-webkit-scrollbar, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar {
+#table-container::-webkit-scrollbar, #myNicknamesBlock .list::-webkit-scrollbar, #shop .shop-container::-webkit-scrollbar, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar {
     width: 4px;
     height: 4px;
 }
 
-#table-container::-webkit-scrollbar-thumb, #myNicknamesBlock .list::-webkit-scrollbar-thumb, #shop .shop-container::-webkit-scrollbar-thumb, .friends-list::-webkit-scrollbar-thumb, .friends-search-results::-webkit-scrollbar-thumb, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar-thumb {
+#table-container::-webkit-scrollbar-thumb, #myNicknamesBlock .list::-webkit-scrollbar-thumb, #shop .shop-container::-webkit-scrollbar-thumb, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar-thumb {
     background: #5c6b88;
     border-radius: 10px;
 }
 
-#table-container::-webkit-scrollbar-button, #table-container::-webkit-scrollbar-button:single-button, #table-container::-webkit-scrollbar-button:double-button, #table-container::-webkit-scrollbar-button:vertical:start:decrement, #table-container::-webkit-scrollbar-button:vertical:start:increment, #table-container::-webkit-scrollbar-button:vertical:end:decrement, #table-container::-webkit-scrollbar-button:vertical:end:increment, #myNicknamesBlock .list::-webkit-scrollbar-button, #shop .shop-container::-webkit-scrollbar-button, .friends-list::-webkit-scrollbar-button, .friends-search-results::-webkit-scrollbar-button, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar-button {
+#table-container::-webkit-scrollbar-button, #table-container::-webkit-scrollbar-button:single-button, #table-container::-webkit-scrollbar-button:double-button, #table-container::-webkit-scrollbar-button:vertical:start:decrement, #table-container::-webkit-scrollbar-button:vertical:start:increment, #table-container::-webkit-scrollbar-button:vertical:end:decrement, #table-container::-webkit-scrollbar-button:vertical:end:increment, #myNicknamesBlock .list::-webkit-scrollbar-button, #shop .shop-container::-webkit-scrollbar-button, #myNicknamesBlock .store-settings-panel::-webkit-scrollbar-button {
     display: block;
     width: 0;
     height: 0;
@@ -4116,6 +4116,28 @@ img.skin-strip-anim {
     color: #8b93a7;
     text-align: center;
     user-select: none;
+    cursor: pointer;
+}
+
+.monit-widget-more:hover {
+    color: #e8ecf4;
+}
+
+.monit-widget-top::-webkit-scrollbar {
+    width: 8px;
+}
+
+.monit-widget-top::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.monit-widget-top::-webkit-scrollbar-thumb {
+    background: #2d3345;
+    border-radius: 4px;
+}
+
+.monit-widget-top::-webkit-scrollbar-thumb:hover {
+    background: #3d4660;
 }
 
 .monit-widget-row {
@@ -8372,373 +8394,8 @@ img.skin-strip-anim {
     background-image: radial-gradient(circle at 42% 50%, #fff 0 28%, transparent 29%), radial-gradient(circle at 48% 50%, #E30A17 0 22%, transparent 23%), radial-gradient(circle at 58% 50%, #fff 0 10%, transparent 11%);
 }
 
-.friend-arrows {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-    overflow: hidden;
-}
-
-.friend-arrow {
-    position: absolute;
-    width: 0;
-    height: 0;
-    transform-origin: center center;
-    opacity: .85;
-}
-
-.friend-arrow-inner {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 0;
-    height: 0;
-    border-left: 9px solid transparent;
-    border-right: 9px solid transparent;
-    border-bottom: 16px solid rgba(255,255,255,.72);
-    transform: translate(-50%,-50%);
-    filter: drop-shadow(0 0 3px rgba(0,0,0,.35));
-}
-
-.friend-map-dots {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.friend-map-dot {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    margin: -4px 0 0 -4px;
-    border-radius: 50%;
-    background: #2ecc71;
-    border: 0;
-    box-shadow: none;
-}
-
-.friends-panel {
-    padding: 8px 4px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
-    overflow: hidden;
-}
-
-.friends-search-row {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.friends-search-row input {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid #ffffff22;
-    background: #0e172c;
-    color: #fff;
-}
-
-.friends-btn {
-    padding: 7px 11px;
-    border-radius: 8px;
-    border: 1px solid #2f6fed;
-    background: #2f6fed;
-    color: #fff;
-    cursor: pointer;
-    font-size: 12px;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.friends-btn:disabled {
-    opacity: .55;
-    cursor: default;
-}
-
-.friends-btn.secondary {
-    background: transparent;
-    border-color: #ffffff33;
-    color: #d7e4ff;
-}
-
-.friends-btn.danger {
-    background: #7a1f2a;
-    border-color: #a33;
-}
-
-.friends-btn.secondary:hover,.friends-btn:hover:not(:disabled) {
-    filter: brightness(1.08);
-}
-
-.friends-subtabs {
-    display: flex;
-    gap: 4px;
-    padding: 3px;
-    border-radius: 10px;
-    background: #0a1220;
-    border: 1px solid #ffffff12;
-    flex-shrink: 0;
-}
-
-.friends-subtab {
-    flex: 1;
-    min-width: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 6px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #8fa8d4;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.friends-subtab.active {
-    background: #1a2740;
-    color: #e8f0ff;
-    box-shadow: inset 0 0 0 1px #2f6fed66;
-}
-
-.friends-count-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: #ffffff14;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 18px;
-    text-align: center;
-    vertical-align: middle;
-    font-variant-numeric: tabular-nums;
-    box-sizing: border-box;
-}
-
-.friends-subtab.active .friends-count-pill {
-    background: #2f6fed55;
-    color: #fff;
-}
-
-.friends-pane {
-    flex: 1 1 auto;
-    min-height: 80px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.friends-pane[hidden] {
-    display: none!important;
-}
-
-.friends-hint {
-    font-size: 11px;
-    opacity: .7;
-    margin: 0;
-    flex-shrink: 0;
-}
-
-.friends-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
-    max-height: none;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-#myNicknamesBlock .friends-list {
-    max-height: none;
-    height: auto;
-    flex: 1 1 auto;
-    min-height: 0;
-}
-
-#myNicknamesBlock .friends-list li.friends-row, #myNicknamesBlock .friends-list li.empty {
-    flex: 0 0 auto;
-    height: auto;
-    overflow: visible;
-}
-
-.friends-list li.friends-row,.friends-list li.empty {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 10px;
-    border-radius: 10px;
-    background: #ffffff08;
-    border: 1px solid #ffffff0d;
-}
-
-.friends-list li.empty {
-    justify-content: center;
-    color: #8fa8d4;
-    font-size: 12px;
-}
-
-.friends-row-main {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.friends-row-title {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-    flex-wrap: wrap;
-}
-
-.friends-row-name {
-    font-size: 13px;
-    color: #eef4ff;
-    font-weight: 600;
-}
-
-.friends-row-id {
-    font-size: 11px;
-    color: #8fa8d4;
-}
-
-.friends-meta {
-    font-size: 11px;
-    opacity: .85;
-}
-
-.friends-meta.online {
-    color: #6dffa3;
-}
-
-.friends-meta.offline {
-    color: #888;
-}
-
-.friends-actions {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.lb-friend-mark {
-    color: #4c9aff;
-    font-size: 11px;
-    margin-left: 4px;
-}
-
-.cell.friends-count,.friends-count {
-    width: 80px;
-    margin-top: 10px;
-    text-align: center;
-    font-weight: 400;
-}
-
-.friends-search-results {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex-shrink: 0;
-    max-height: 96px;
-    overflow-y: auto;
-}
-
-.friends-search-results .friends-result {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: #ffffff08;
-    border: 1px solid #ffffff0d;
-}
-
-.lk-friends-settings {
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #ffffff12;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.lk-friends-opt {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: #d7e4ff;
-    cursor: pointer;
-}
-
-.lk-friends-opt input {
-    width: 16px;
-    height: 16px;
-    accent-color: #2f6fed;
-}
-
 .sidebar .menu-item {
     position: relative;
-}
-
-.friends-alert-dot {
-    position: absolute;
-    top: 4px;
-    right: 18px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #ff3b3b;
-    box-shadow: 0 0 0 2px #e91e1e,0 0 8px rgba(255,59,59,.85);
-    pointer-events: none;
-}
-
-.friends-alert-dot[hidden] {
-    display: none!important;
-}
-
-#tabFriends {
-    position: relative;
-}
-
-.friends-alert-dot--tab {
-    top: 6px;
-    right: 6px;
-    width: 9px;
-    height: 9px;
-    box-shadow: 0 0 0 2px #0f1624,0 0 8px rgba(255,59,59,.85);
-}
-
-#myNicknamesBlock .badge.badge--alert {
-    background: #ff3b3b;
-    color: #fff;
-}
-
-#tabFriends.has-friends-alert {
-    box-shadow: inset 0 0 0 1px rgba(255,59,59,.45);
 }
 
 .ui-toast-container {
@@ -9375,7 +9032,7 @@ html.reduce-motion .overlays *::after {
         <div class="menu-item" onclick="showContent('skinslist')"><i class="fas fa-image"></i><span class="label" data-en="Skins" data-tr="Skinler" data-zh="皮肤" data-ar="الجلود" data-es="Skins" data-pl="Skiny" data-de="Skins" data-uk="Скіни">Скины</span></div>
         <div class="menu-item active" onclick="showContent('home')"><i class="fas fa-home"></i><span class="label" data-en="Home" data-tr="Ana Sayfa" data-zh="主页" data-ar="الرئيسية" data-es="Inicio" data-pl="Strona główna" data-de="Start" data-uk="Головна">Главная</span></div>
         <div class="menu-item" onclick="showContent('rating')"><i class="fas fa-star"></i><span class="label" data-en="Rating" data-tr="Sıralama" data-zh="排行" data-ar="التصنيف" data-es="Clasificación" data-pl="Ranking" data-de="Rangliste" data-uk="Рейтинг">Рейтинг</span></div>
-        <div class="menu-item" id="accountMenuItem" onclick="showContent('store')"><i class="fas fa-user"></i><span class="label" id="accountMenuLabel" data-en="Sign in" data-tr="Giriş" data-zh="登录" data-ar="تسجيل الدخول" data-es="Iniciar sesión" data-pl="Zaloguj" data-de="Anmelden" data-uk="Увійти">Войти</span><span class="friends-alert-dot" id="accountFriendsAlert" hidden aria-hidden="true"></span></div>
+        <div class="menu-item" id="accountMenuItem" onclick="showContent('store')"><i class="fas fa-user"></i><span class="label" id="accountMenuLabel" data-en="Sign in" data-tr="Giriş" data-zh="登录" data-ar="تسجيل الدخول" data-es="Iniciar sesión" data-pl="Zaloguj" data-de="Anmelden" data-uk="Увійти">Войти</span></div>
       </div>
       <div class="main-content">
 <div id="shop" class="content">
@@ -9796,7 +9453,6 @@ html.reduce-motion .overlays *::after {
             <button type="button" class="cell rating-col"><i class="fas fa-star" aria-hidden="true"></i><span class="rating-col-name" data-en="Level" data-tr="Seviye" data-zh="等级" data-ar="المستوى" data-es="Nivel" data-pl="Poziom" data-de="Level" data-uk="Рівень">Уровень</span></button>
             <button type="button" class="cell cell-count rating-col"><i class="fas fa-user" aria-hidden="true"></i><span class="rating-col-name" data-en="Nicks" data-tr="Nickler" data-zh="昵称" data-ar="الألقاب" data-es="Nicks" data-pl="Nicki" data-de="Nicks" data-uk="Ніки">Ники</span></button>
             <button type="button" class="cell cell-count rating-col"><i class="fas fa-users" aria-hidden="true"></i><span class="rating-col-name" data-en="Clans" data-tr="Klanlar" data-zh="氏族" data-ar="العشائر" data-es="Clanes" data-pl="Klany" data-de="Clans" data-uk="Клани">Кланы</span></button>
-            <button type="button" class="cell cell-count rating-col"><i class="fas fa-user-group" aria-hidden="true"></i><span class="rating-col-name" data-en="Friends" data-tr="Arkadaş" data-zh="好友" data-ar="أصدقاء" data-es="Amigos" data-pl="Znajomi" data-de="Freunde" data-uk="Друзі">Друзья</span></button>
             <button type="button" class="cell rating-col"><i class="fas fa-image" aria-hidden="true"></i><span class="rating-col-name" data-en="Avatar" data-tr="Avatar" data-zh="头像" data-ar="الصورة" data-es="Avatar" data-pl="Avatar" data-de="Avatar" data-uk="Аватар">Аватар</span></button>
           </div>
           <div id="table-container"></div>
@@ -9816,12 +9472,6 @@ html.reduce-motion .overlays *::after {
                     <span data-en="Clans" data-tr="Klanlar" data-zh="氏族" data-ar="العشائر" data-es="Clanes" data-pl="Klany" data-de="Clans" data-uk="Клани">Кланы</span>
                     <span class="badge" id="badgeClan">0</span>
                   </button>
-                  <button id="tabFriends" type="button" class="tab">
-                    <i class="fas fa-user-group"></i>
-                    <span data-en="Friends" data-tr="Arkadaşlar" data-zh="好友" data-ar="أصدقاء" data-es="Amigos" data-pl="Znajomi" data-de="Freunde" data-uk="Друзі">Друзья</span>
-                    <span class="badge" id="badgeFriends">0</span>
-                    <span class="friends-alert-dot friends-alert-dot--tab" id="tabFriendsAlert" hidden aria-hidden="true"></span>
-                  </button>
                   <button id="tabSettings" type="button" class="tab">
                     <i class="fas fa-gear"></i>
                     <span data-en="Settings" data-tr="Ayarlar" data-zh="设置" data-ar="الإعدادات" data-es="Ajustes" data-pl="Ustawienia" data-de="Einstellungen" data-uk="Налаштування">Настройки</span>
@@ -9834,39 +9484,7 @@ html.reduce-motion .overlays *::after {
               </div>
               <div class="list-wrap store-list" id="nickWrap"><ul id="myNickList" class="list"></ul></div>
               <div class="list-wrap store-list" id="clanWrap" style="display:none;"><ul id="myClanList" class="list"></ul></div>
-              <div class="list-wrap store-list" id="friendsWrap" style="display:none;">
-                <div class="friends-panel" id="friendsPanel">
-                  <div class="friends-search-row">
-                    <input type="text" id="friendsSearchInput" maxlength="12" inputmode="numeric" pattern="[0-9]*" placeholder="ID личного кабинета…" autocomplete="off">
-                    <button type="button" id="friendsSearchBtn" class="friends-btn">Найти</button>
-                  </div>
-                  <div id="friendsSearchResults" class="friends-search-results"></div>
-                  <div class="friends-subtabs" id="friendsSubtabs" role="tablist">
-                    <button type="button" class="friends-subtab active" data-friends-tab="friends" role="tab" aria-selected="true">Друзья <span class="friends-count-pill" id="friendsCountFriends">0</span></button>
-                    <button type="button" class="friends-subtab" data-friends-tab="outgoing" role="tab" aria-selected="false">Исходящие <span class="friends-count-pill" id="friendsCountOutgoing">0</span></button>
-                    <button type="button" class="friends-subtab" data-friends-tab="incoming" role="tab" aria-selected="false">Входящие <span class="friends-count-pill" id="friendsCountIncoming">0</span></button>
-                  </div>
-                  <div class="friends-pane active" data-friends-pane="friends">
-                    <ul id="friendsList" class="list friends-list"></ul>
-                  </div>
-                  <div class="friends-pane" data-friends-pane="outgoing" hidden>
-                    <ul id="friendsOutgoingList" class="list friends-list"></ul>
-                  </div>
-                  <div class="friends-pane" data-friends-pane="incoming" hidden>
-                    <ul id="friendsIncomingList" class="list friends-list"></ul>
-                  </div>
-                  <p class="friends-hint" id="friendsHint">Поиск только по ID ЛК. До 15 заявок в сутки, до 100 друзей. Имя видно после добавления или если вам кинули заявку.</p>
-                </div>
-              </div>
               <div id="settingsWrap" class="store-settings-panel" style="display:none;">
-                <div class="lk-friends-settings" id="lkFriendsSettings">
-                  <div class="restore-title">Друзья</div>
-                  <p class="restore-note">Настройки видимости и подсказок в игре. По умолчанию всё включено.</p>
-                  <label class="lk-friends-opt"><input type="checkbox" id="optFriendArrows" checked onchange="setFriendArrows(this.checked);"><span>Стрелки к друзьям вне экрана</span></label>
-                  <label class="lk-friends-opt"><input type="checkbox" id="optFriendMinimap" checked onchange="setFriendMinimap(this.checked);"><span>Друзья на миникарте</span></label>
-                  <label class="lk-friends-opt"><input type="checkbox" id="optFriendShareCoords" checked onchange="setFriendShareCoords(this.checked);"><span>Передавать друзьям мои координаты</span></label>
-                  <label class="lk-friends-opt"><input type="checkbox" id="optFriendSharePresence" checked onchange="setFriendSharePresence(this.checked);"><span>Показывать друзьям онлайн / сервер</span></label>
-                </div>
                 <div class="lk-sessions" id="lkSessions">
                   <div class="restore-title">Сессии</div>
                   <p class="restore-note">Здесь все вкладки, которые сейчас открыты в этом кабинете.</p>
@@ -10083,7 +9701,6 @@ html.reduce-motion .overlays *::after {
   </div>
   <div id="canvas-stage" class="canvas-stage">
   <canvas id="canvas"></canvas>
-  <div id="friendArrows" class="friend-arrows" aria-hidden="true"></div>
   <div id="touch-buttons" class="touch-buttons" hidden>
     <button type="button" id="touch-eject" class="touch-btn touch-eject" aria-label="Eject"><img src="./photo/eject.png" alt=""></button>
     <button type="button" id="touch-split" class="touch-btn touch-split" aria-label="Split"><img src="./photo/split.png" alt=""></button>
@@ -10175,7 +9792,7 @@ html.reduce-motion .overlays *::after {
 </div>
       <div class="mapclose" onclick="document.getElementById('map').style.display = 'none'; document.getElementById('onmap').style.display = 'flex';"><i class="fa fa-close"></i></div>
     </div>
-    <div class="map-container"><span id="mapposition"></span><div id="friendMapDots" class="friend-map-dots"></div>
+    <div class="map-container"><span id="mapposition"></span>
       <div><span>A1</span></div>
       <div><span>A2</span></div>
       <div><span>A3</span></div>
@@ -11114,738 +10731,6 @@ window.renderDeathBanner = window.renderDeathBanner || function () {};
     },
   };
 })();
-
-</script>
-<script>
-(function (global) {
-  "use strict";
-
-  const API = "https://api.agar.su/api/";
-  const MIN_XP = 1000;
-  const PLAY_POLL_MS = 4000;
-  const PRESENCE_MS = 2000;
-  const DRAW_MS = 200;
-
-  const ARROW_MAP_DIST = 0.25;
-  const ARROW_EDGE = 0.47;
-  const LS = {
-    arrows: "friends_show_arrows",
-    minimap: "friends_show_minimap",
-    shareCoords: "friends_share_coords",
-    sharePresence: "friends_share_presence",
-  };
-
-  let S = null;
-  let accountApiGet = null;
-  let resolveServerId = null;
-  let playTimer = null;
-  let presenceTimer = null;
-  let drawTimer = null;
-  let playData = { friends: [], privacy: { shareCoords: false, sharePresence: true } };
-  let friendNickSet = new Set();
-  let wiredUi = false;
-  let friendsTab = "friends";
-  let lastPlayingSent = null;
-
-  function setFriendsTab(which) {
-    friendsTab = which === "incoming" || which === "outgoing" ? which : "friends";
-    document.querySelectorAll(".friends-subtab").forEach((btn) => {
-      const on = btn.getAttribute("data-friends-tab") === friendsTab;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    document.querySelectorAll(".friends-pane").forEach((pane) => {
-      const on = pane.getAttribute("data-friends-pane") === friendsTab;
-      pane.classList.toggle("active", on);
-      if (on) pane.removeAttribute("hidden");
-      else pane.setAttribute("hidden", "");
-    });
-  }
-
-  function updateFriendsCounts(friendsN, outgoingN, incomingN) {
-    const set = (id, n) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(n);
-    };
-    set("friendsCountFriends", friendsN);
-    set("friendsCountOutgoing", outgoingN);
-    set("friendsCountIncoming", incomingN);
-    const badge = document.getElementById("badgeFriends");
-    if (badge) {
-      badge.textContent = String(friendsN);
-      badge.classList.toggle("badge--alert", incomingN > 0);
-      if (incomingN > 0) badge.textContent = String(incomingN);
-    }
-    setIncomingAlerts(incomingN);
-  }
-
-  function setIncomingAlerts(incomingN) {
-    const n = Math.max(0, Number(incomingN) || 0);
-    const show = n > 0;
-    const accountDot = document.getElementById("accountFriendsAlert");
-    const tabDot = document.getElementById("tabFriendsAlert");
-    const tab = document.getElementById("tabFriends");
-    const accountItem = document.getElementById("accountMenuItem");
-    if (accountDot) {
-      accountDot.hidden = !show;
-      accountDot.setAttribute("aria-hidden", show ? "false" : "true");
-      if (show) accountDot.title = "Входящие заявки в друзья: " + n;
-    }
-    if (tabDot) {
-      tabDot.hidden = !show;
-      tabDot.setAttribute("aria-hidden", show ? "false" : "true");
-      if (show) tabDot.title = "Входящие: " + n;
-    }
-    if (tab) tab.classList.toggle("has-friends-alert", show);
-    if (accountItem) accountItem.classList.toggle("has-friends-alert", show);
-  }
-
-  function lsBool(key, def) {
-    try {
-      const v = localStorage.getItem(key);
-      if (v === null || v === undefined) return def;
-      return v === "1" || v === "true";
-    } catch (_) {
-      return def;
-    }
-  }
-  function lsSet(key, val) {
-    try {
-      localStorage.setItem(key, val ? "1" : "0");
-    } catch (_) {}
-  }
-
-  function optArrows() {
-    return lsBool(LS.arrows, true);
-  }
-  function optMinimap() {
-    return lsBool(LS.minimap, true);
-  }
-  function optShareCoords() {
-    return lsBool(LS.shareCoords, true);
-  }
-  function optSharePresence() {
-    return lsBool(LS.sharePresence, true);
-  }
-
-  global.setFriendArrows = function (v) {
-    lsSet(LS.arrows, !!v);
-    drawArrows();
-  };
-  global.setFriendMinimap = function (v) {
-    lsSet(LS.minimap, !!v);
-    drawMinimapDots();
-  };
-  global.setFriendShareCoords = function (v) {
-    lsSet(LS.shareCoords, !!v);
-    syncPrivacyToServer();
-    sendPresence(true);
-  };
-  global.setFriendSharePresence = function (v) {
-    lsSet(LS.sharePresence, !!v);
-    syncPrivacyToServer();
-  };
-
-  function getToken() {
-    try {
-      return localStorage.getItem("accountToken") || "";
-    } catch (_) {
-      return "";
-    }
-  }
-  async function api(tag, method, body) {
-    if (typeof accountApiGet === "function") {
-      return accountApiGet(tag, method || "GET", body || null);
-    }
-    const headers = {};
-    const token = getToken();
-    if (token) headers.Authorization = "Game " + token;
-    if (body) headers["Content-Type"] = "application/json";
-    return fetch(API + tag, {
-      method: method || "GET",
-      headers,
-      body: body ? JSON.stringify(body) : null,
-    });
-  }
-
-  async function syncPrivacyToServer() {
-    if (!getToken()) return;
-    try {
-      await api("friends/privacy", "POST", {
-        shareCoords: optShareCoords(),
-        sharePresence: optSharePresence(),
-      });
-    } catch (_) {}
-  }
-
-  function esc(s) {
-    return String(s || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function rebuildNickSet() {
-    const set = new Set();
-    (playData.friends || []).forEach((f) => {
-      if (f.account_name) set.add(String(f.account_name).toLowerCase());
-      (f.nicks || []).forEach((n) => set.add(String(n).toLowerCase().split("#")[0]));
-    });
-    friendNickSet = set;
-  }
-
-  function isFriendName(name) {
-    if (!name) return false;
-    const n = String(name).toLowerCase().split("#")[0].trim();
-    return friendNickSet.has(n);
-  }
-
-  function decorateLbName(name) {
-
-    return String(name || "");
-  }
-
-  function currentServerKey() {
-    if (!S) return "";
-    try {
-      if (typeof resolveServerId === "function") {
-        return resolveServerId(S.CONNECTION_URL || S.SELECTED_SERVER || S.wsUrl || "") || "";
-      }
-    } catch (_) {}
-    return "";
-  }
-
-  function isPlaying() {
-    if (!S) return false;
-
-    return !!(S.playerCells && S.playerCells.length > 0 && S.ws && S.ws.readyState === 1);
-  }
-
-  function mapNorm(x, y) {
-    if (!S) return null;
-    const tw = Number(S.rightPos) - Number(S.leftPos);
-    const th = Number(S.bottomPos) - Number(S.topPos);
-    if (!(tw > 0) || !(th > 0)) return null;
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    return {
-      nx: (x - S.leftPos) / tw,
-      ny: (y - S.topPos) / th,
-    };
-  }
-
-  function canvasSize() {
-    const canvas = document.getElementById("canvas");
-    const w = (canvas && (canvas.clientWidth || canvas.width)) || window.innerWidth || 1;
-    const h = (canvas && (canvas.clientHeight || canvas.height)) || window.innerHeight || 1;
-    return { w, h, cx: w / 2, cy: h / 2 };
-  }
-
-  async function sendPresence(force) {
-    if (!getToken()) return;
-    if ((Number(S?.accountData?.xp) || 0) < MIN_XP && !force) return;
-    const playing = isPlaying();
-    if (!force && lastPlayingSent === playing && !playing) {
-
-      return;
-    }
-    const body = {
-      playing,
-      serverKey: playing ? currentServerKey() : "",
-      serverTitle: playing ? currentServerKey() : "",
-      shareCoords: optShareCoords(),
-    };
-    if (playing && optShareCoords() && S) {
-      body.x = S.nodeX;
-      body.y = S.nodeY;
-    }
-    try {
-      await api("friends/presence", "POST", body);
-      lastPlayingSent = playing;
-    } catch (_) {}
-  }
-
-  function tickPresence() {
-    const playing = isPlaying();
-
-    if (lastPlayingSent !== null && lastPlayingSent !== playing) {
-      sendPresence(true);
-      return;
-    }
-    sendPresence(false);
-  }
-
-  async function refreshPlayData() {
-    if (!getToken()) return;
-    if ((Number(S?.accountData?.xp) || 0) < MIN_XP) return;
-    try {
-      const res = await api("friends/play");
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || !data.ok) return;
-      playData = data;
-      rebuildNickSet();
-      drawArrows();
-      drawMinimapDots();
-      if (typeof data.incomingCount === "number") {
-        setIncomingAlerts(data.incomingCount);
-        const badge = document.getElementById("badgeFriends");
-        if (badge && data.incomingCount > 0) {
-          badge.textContent = String(data.incomingCount);
-          badge.classList.add("badge--alert");
-        } else if (badge && data.incomingCount === 0) {
-          badge.classList.remove("badge--alert");
-          const friendsPaneCount = document.getElementById("friendsCountFriends");
-          if (friendsPaneCount) badge.textContent = friendsPaneCount.textContent || "0";
-        }
-      }
-    } catch (_) {}
-  }
-
-  function startLoops() {
-    stopLoops();
-    playTimer = setInterval(refreshPlayData, PLAY_POLL_MS);
-    presenceTimer = setInterval(tickPresence, PRESENCE_MS);
-    drawTimer = setInterval(() => {
-      tickPresence();
-      drawArrows();
-      drawMinimapDots();
-    }, DRAW_MS);
-    refreshPlayData();
-    sendPresence(true);
-  }
-  function stopLoops() {
-    if (playTimer) clearInterval(playTimer);
-    if (presenceTimer) clearInterval(presenceTimer);
-    if (drawTimer) clearInterval(drawTimer);
-    playTimer = null;
-    presenceTimer = null;
-    drawTimer = null;
-    lastPlayingSent = null;
-  }
-
-  function sameServerFriendCoords() {
-    const key = currentServerKey();
-    if (!key || (!optArrows() && !optMinimap())) return [];
-    if (!isPlaying()) return [];
-    return (playData.friends || []).filter((f) => {
-
-      if (!f.playing || !f.online) return false;
-      if (!f.serverKey || String(f.serverKey) !== String(key)) return false;
-      return Number.isFinite(f.x) && Number.isFinite(f.y);
-    });
-  }
-
-  function drawArrows() {
-    const root = document.getElementById("friendArrows");
-    if (!root) return;
-    root.innerHTML = "";
-    if (!optArrows() || !isPlaying()) return;
-    const me = mapNorm(S.nodeX, S.nodeY);
-    if (!me) return;
-    const { w, h, cx, cy } = canvasSize();
-    const edge = Math.min(w, h) * ARROW_EDGE;
-
-    sameServerFriendCoords().forEach((f) => {
-      const them = mapNorm(f.x, f.y);
-      if (!them) return;
-      const dx = them.nx - me.nx;
-      const dy = them.ny - me.ny;
-      const dist = Math.hypot(dx, dy);
-
-      if (!(dist >= ARROW_MAP_DIST)) return;
-
-      const ang = Math.atan2(dy, dx);
-      const ax = cx + Math.cos(ang) * edge;
-      const ay = cy + Math.sin(ang) * edge;
-      const el = document.createElement("div");
-      el.className = "friend-arrow";
-      el.style.left = ax + "px";
-      el.style.top = ay + "px";
-      el.style.transform =
-        "translate(-50%,-50%) rotate(" + (ang + Math.PI / 2) + "rad)";
-      el.innerHTML = '<div class="friend-arrow-inner"></div>';
-      root.appendChild(el);
-    });
-  }
-
-  function drawMinimapDots() {
-    const root = document.getElementById("friendMapDots");
-    if (!root || !S) return;
-    root.innerHTML = "";
-    if (!optMinimap() || !isPlaying()) return;
-    const map = document.querySelector(".map-container");
-    if (!map) return;
-    const mw = map.offsetWidth || 0;
-    const mh = map.offsetHeight || 0;
-    if (!mw || !mh) return;
-    sameServerFriendCoords().forEach((f) => {
-      const them = mapNorm(f.x, f.y);
-      if (!them) return;
-      const mx = them.nx * mw;
-      const my = them.ny * mh;
-      if (!Number.isFinite(mx) || !Number.isFinite(my)) return;
-      const dot = document.createElement("span");
-      dot.className = "friend-map-dot";
-      dot.style.left = mx + "px";
-      dot.style.top = my + "px";
-      root.appendChild(dot);
-    });
-  }
-
-  function displayFriendName(f) {
-    const name = String(f?.account_name || "").trim();
-    if (name) return name;
-    return "ID " + (f?.uid ?? "?");
-  }
-
-  function renderFriendRow(f, mode) {
-    const li = document.createElement("li");
-    li.className = "friends-row";
-    const left = document.createElement("div");
-    left.className = "friends-row-main";
-    const title = document.createElement("div");
-    title.className = "friends-row-title";
-    const shown = displayFriendName(f);
-    const hasName = !!String(f?.account_name || "").trim();
-    title.innerHTML =
-      '<span class="friends-row-name">' +
-      esc(shown) +
-      "</span>" +
-      (hasName
-        ? '<span class="friends-row-id">ID ' + esc(f.uid) + "</span>"
-        : "");
-    left.appendChild(title);
-    if (mode === "friends") {
-      const meta = document.createElement("div");
-      if (f.hidden) {
-        meta.className = "friends-meta online";
-        meta.textContent = "в сети (скрыто)";
-      } else if (f.online && f.playing && f.serverKey) {
-        meta.className = "friends-meta online";
-        meta.textContent = "в игре · " + String(f.serverKey);
-      } else if (f.online) {
-        meta.className = "friends-meta online";
-        meta.textContent = "в сети";
-      } else {
-        meta.className = "friends-meta offline";
-        meta.textContent = "не в сети";
-      }
-      left.appendChild(meta);
-    } else if (mode === "incoming") {
-      const meta = document.createElement("div");
-      meta.className = "friends-meta";
-      meta.textContent = "хочет добавить вас";
-      left.appendChild(meta);
-    } else if (mode === "outgoing") {
-      const meta = document.createElement("div");
-      meta.className = "friends-meta";
-      meta.textContent = "ожидает ответа";
-      left.appendChild(meta);
-    }
-    const actions = document.createElement("div");
-    actions.className = "friends-actions";
-    if (mode === "incoming") {
-      const a = document.createElement("button");
-      a.className = "friends-btn";
-      a.type = "button";
-      a.textContent = "Принять";
-      a.onclick = () => act("friends/accept", f.uid);
-      const r = document.createElement("button");
-      r.className = "friends-btn secondary";
-      r.type = "button";
-      r.textContent = "Отклонить";
-      r.onclick = () => act("friends/reject", f.uid);
-      actions.append(a, r);
-    } else if (mode === "outgoing") {
-      const c = document.createElement("button");
-      c.className = "friends-btn secondary";
-      c.type = "button";
-      c.textContent = "Отменить";
-      c.onclick = () => act("friends/remove", f.uid);
-      actions.append(c);
-    } else if (mode === "friends") {
-      const c = document.createElement("button");
-      c.className = "friends-btn danger";
-      c.type = "button";
-      c.textContent = "Удалить";
-      c.onclick = () => {
-        if (confirm("Удалить из друзей?")) act("friends/remove", f.uid);
-      };
-      actions.append(c);
-    } else if (mode === "search") {
-      const b = document.createElement("button");
-      b.className = "friends-btn";
-      b.type = "button";
-      if (f.relation === "friends") {
-        b.textContent = "Друзья";
-        b.disabled = true;
-      } else if (f.relation === "outgoing") {
-        b.textContent = "Заявка";
-        b.disabled = true;
-      } else if (f.relation === "incoming") {
-        b.textContent = "Принять";
-        b.onclick = () => act("friends/accept", f.uid);
-      } else {
-        b.textContent = "Добавить";
-        b.onclick = () => act("friends/request", f.uid);
-      }
-      actions.append(b);
-    }
-    li.append(left, actions);
-    return li;
-  }
-
-  function clearSearchResults(uid) {
-    const box = document.getElementById("friendsSearchResults");
-    const inp = document.getElementById("friendsSearchInput");
-    if (box) {
-      if (uid != null) {
-        const id = String(uid);
-        Array.from(box.querySelectorAll(".friends-result")).forEach((row) => {
-          if (String(row.getAttribute("data-uid") || "") === id) row.remove();
-        });
-        if (!box.querySelector(".friends-result")) box.innerHTML = "";
-      } else {
-        box.innerHTML = "";
-      }
-    }
-    if (inp && uid == null) inp.value = "";
-    if (inp && uid != null && String(inp.value || "").trim() === String(uid)) inp.value = "";
-  }
-
-  async function act(path, uid) {
-    try {
-      const res = await api(path, "POST", { uid });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(data.message || data.error || "Ошибка");
-        return;
-      }
-      if (path === "friends/request" || path === "friends/accept") {
-        clearSearchResults(uid);
-      }
-      await loadFriendsPanel();
-      await refreshPlayData();
-    } catch (_) {
-      alert("Ошибка сети");
-    }
-  }
-
-  async function loadFriendsPanel() {
-    const list = document.getElementById("friendsList");
-    const incoming = document.getElementById("friendsIncomingList");
-    const outgoing = document.getElementById("friendsOutgoingList");
-    const hint = document.getElementById("friendsHint");
-    if (!list) return;
-    if (!getToken()) {
-      list.innerHTML = "<li class='empty'>Войдите в ЛК</li>";
-      updateFriendsCounts(0, 0, 0);
-      return;
-    }
-    const xp = Number(S?.accountData?.xp) || 0;
-    if (xp < MIN_XP) {
-      list.innerHTML = "";
-      if (incoming) incoming.innerHTML = "";
-      if (outgoing) outgoing.innerHTML = "";
-      updateFriendsCounts(0, 0, 0);
-      if (hint) hint.textContent = "Друзья доступны от " + MIN_XP + " XP (сейчас " + xp + ").";
-      return;
-    }
-    try {
-      const res = await api("friends");
-      const data = await res.json();
-      if (res.status === 403) {
-        if (hint) hint.textContent = data.message || "Нужно больше XP";
-        return;
-      }
-      if (!res.ok) throw new Error("fail");
-      const friends = data.friends || [];
-      const incomingRows = data.incoming || [];
-      const outgoingRows = data.outgoing || [];
-      list.innerHTML = "";
-      if (incoming) incoming.innerHTML = "";
-      if (outgoing) outgoing.innerHTML = "";
-      friends.forEach((f) => list.appendChild(renderFriendRow(f, "friends")));
-      incomingRows.forEach((f) => incoming && incoming.appendChild(renderFriendRow(f, "incoming")));
-      outgoingRows.forEach((f) => outgoing && outgoing.appendChild(renderFriendRow(f, "outgoing")));
-      if (!friends.length) list.innerHTML = "<li class='empty'>Пока нет друзей — найдите игрока выше</li>";
-      if (incoming && !incomingRows.length) incoming.innerHTML = "<li class='empty'>Нет входящих заявок</li>";
-      if (outgoing && !outgoingRows.length) outgoing.innerHTML = "<li class='empty'>Нет исходящих заявок</li>";
-      updateFriendsCounts(friends.length, outgoingRows.length, incomingRows.length);
-      if (incomingRows.length) setFriendsTab("incoming");
-      if (hint) {
-        const leftReq = Math.max(
-          0,
-          (Number(data.maxRequestsPerDay) || 15) - (Number(data.requestsToday) || 0)
-        );
-        hint.textContent =
-          "Друзья: " +
-          friends.length +
-          "/" +
-          (data.maxFriends || 100) +
-          ". Заявок сегодня: " +
-          (data.requestsToday || 0) +
-          "/" +
-          (data.maxRequestsPerDay || 15) +
-          " (осталось " +
-          leftReq +
-          "). Имя видно только у друзей и во входящих.";
-      }
-      if (data.privacy) {
-        const sc = document.getElementById("optFriendShareCoords");
-        const sp = document.getElementById("optFriendSharePresence");
-        if (sc && typeof data.privacy.shareCoords === "boolean") {
-          sc.checked = !!data.privacy.shareCoords;
-          lsSet(LS.shareCoords, !!data.privacy.shareCoords);
-        }
-        if (sp && typeof data.privacy.sharePresence === "boolean") {
-          sp.checked = data.privacy.sharePresence !== false;
-          lsSet(LS.sharePresence, data.privacy.sharePresence !== false);
-        }
-      }
-    } catch (_) {
-      list.innerHTML = "<li class='empty'>Не удалось загрузить</li>";
-    }
-  }
-
-  async function searchFriends() {
-    const q = (document.getElementById("friendsSearchInput")?.value || "").trim();
-    const box = document.getElementById("friendsSearchResults");
-    if (!box) return;
-    box.innerHTML = "";
-    if (!q) return;
-    if (!/^\d{1,12}$/.test(q)) {
-      box.textContent = "Введите только ID личного кабинета (цифры)";
-      return;
-    }
-    try {
-      const res = await api("friends/search?q=" + encodeURIComponent(q));
-      const data = await res.json();
-      if (!res.ok) {
-        box.textContent = data.message || data.error || "Ошибка";
-        return;
-      }
-      const results = (data.results || []).filter((f) => {
-
-        return f.relation !== "friends" && f.relation !== "outgoing";
-      });
-      results.forEach((f) => {
-        const row = document.createElement("div");
-        row.className = "friends-result";
-        row.setAttribute("data-uid", String(f.uid));
-        const left = document.createElement("div");
-        const hasName = !!String(f?.account_name || "").trim();
-        left.innerHTML = hasName
-          ? esc(displayFriendName(f)) + " <small>ID " + esc(f.uid) + "</small>"
-          : esc(displayFriendName(f));
-        const actions = document.createElement("div");
-        actions.className = "friends-actions";
-        const fakeLi = renderFriendRow(f, "search");
-        const btns = fakeLi.querySelector(".friends-actions");
-        if (btns) actions.append(...btns.childNodes);
-        row.append(left, actions);
-        box.appendChild(row);
-      });
-      if (!(data.results || []).length) box.textContent = "Игрок с таким ID не найден";
-      else if (!results.length) box.innerHTML = "";
-    } catch (_) {
-      box.textContent = "Ошибка сети";
-    }
-  }
-
-  function wireUi() {
-    if (wiredUi) return;
-    wiredUi = true;
-    const btn = document.getElementById("friendsSearchBtn");
-    const inp = document.getElementById("friendsSearchInput");
-    if (btn) btn.onclick = () => searchFriends();
-    if (inp) {
-      inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") searchFriends();
-      });
-    }
-    document.querySelectorAll(".friends-subtab").forEach((tab) => {
-      tab.addEventListener("click", () => setFriendsTab(tab.getAttribute("data-friends-tab")));
-    });
-    setFriendsTab(friendsTab);
-    const map = [
-      ["optFriendArrows", optArrows()],
-      ["optFriendMinimap", optMinimap()],
-      ["optFriendShareCoords", optShareCoords()],
-      ["optFriendSharePresence", optSharePresence()],
-    ];
-    map.forEach(([id, val]) => {
-      const el = document.getElementById(id);
-      if (el) el.checked = !!val;
-    });
-  }
-
-  function patchShowTab(original) {
-    return function (Sref, which) {
-      const tabF = document.getElementById("tabFriends");
-      const friends = document.getElementById("friendsWrap");
-      if (typeof original === "function") original(Sref, which);
-      if (!tabF || !friends) return;
-      const isF = which === "friends";
-      tabF.classList.toggle("active", isF);
-      friends.style.display = isF ? "" : "none";
-      if (isF) loadFriendsPanel();
-    };
-  }
-
-  function init(gameS, hooks) {
-    S = gameS;
-    accountApiGet = hooks?.accountApiGet || null;
-    resolveServerId = hooks?.resolveServerId || null;
-    wireUi();
-    if (getToken() && (Number(S?.accountData?.xp) || 0) >= MIN_XP) startLoops();
-  }
-
-  function onAccount(data) {
-    if (S) S.accountData = data || S.accountData;
-    if ((Number(S?.accountData?.xp) || 0) >= MIN_XP) {
-      startLoops();
-      syncPrivacyToServer();
-      loadFriendsPanel();
-    } else {
-      stopLoops();
-      updateFriendsCounts(0, 0, 0);
-    }
-  }
-
-  function onLogout() {
-    stopLoops();
-    playData = { friends: [], privacy: {} };
-    friendNickSet = new Set();
-    updateFriendsCounts(0, 0, 0);
-    setIncomingAlerts(0);
-    const root = document.getElementById("friendArrows");
-    if (root) root.innerHTML = "";
-    const map = document.getElementById("friendMapDots");
-    if (map) map.innerHTML = "";
-  }
-
-  global.AgarFriends = {
-    init,
-    onAccount,
-    onLogout,
-    decorateLbName,
-    isFriendName,
-    loadFriendsPanel,
-    patchShowTab,
-    wireFriendsTab(showNickClanTab) {
-      const tabF = document.getElementById("tabFriends");
-      if (!tabF || tabF.dataset.wired) return showNickClanTab;
-      tabF.dataset.wired = "1";
-      tabF.onclick = () => {
-
-        if (typeof showNickClanTab === "function") showNickClanTab(S, "friends");
-      };
-      return patchShowTab(showNickClanTab);
-    },
-  };
-})(typeof window !== "undefined" ? window : globalThis);
 
 </script>
 <script>
@@ -19064,6 +17949,46 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (more) more.textContent = text || "";
   }
 
+  function monitUpdateMoreEl(st) {
+    if (st.done) {
+      monitSetMore(st.total && st.loaded >= st.total ? "Показаны все игроки: " + st.total : "Показаны все игроки");
+    } else {
+      monitSetMore("Прокрутите вниз или нажмите, чтобы загрузить ещё");
+    }
+  }
+
+  var monitMoreObserver = null;
+  function monitDisconnectObserver() {
+    if (monitMoreObserver) {
+      monitMoreObserver.disconnect();
+      monitMoreObserver = null;
+    }
+  }
+
+  function monitRequestMore() {
+    const st = monitWidgetState;
+    const panel = document.getElementById("monit-widget");
+    if (!panel || panel.hidden || st.loadingMore || st.done || !st.serverId) return;
+    loadMonitMore();
+  }
+
+  function monitObserveMore() {
+    if (typeof IntersectionObserver !== "function") return;
+    const box = document.getElementById("monitWidgetTop");
+    const more = document.getElementById("monitWidgetMore");
+    monitDisconnectObserver();
+    if (!box || !more) return;
+    monitMoreObserver = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e && e.isIntersecting) {
+          monitRequestMore();
+          return;
+        }
+      }
+    }, { root: box, rootMargin: "0px 0px 80px 0px", threshold: 0 });
+    monitMoreObserver.observe(more);
+  }
+
   function monitCreateRow(r) {
     const row = document.createElement("div");
     row.className = "monit-widget-row";
@@ -19173,6 +18098,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     const reqId = ++st.reqId;
 
     monitStopAgoTimer();
+    monitDisconnectObserver();
     st.loadingMore = false;
     st.serverId = null;
     st.updatedAt = null;
@@ -19201,7 +18127,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
 
     try {
-      const data = await monitFetchPage(serverId, period, 0, MONIT_PAGE_SIZE);
+      let data = await monitFetchPage(serverId, period, 0, MONIT_PAGE_SIZE);
       if (reqId !== st.reqId || panel.hidden) return;
 
       const serverName = data.name || serverId;
@@ -19211,11 +18137,19 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         return;
       }
 
-      const players = Array.isArray(data.players) ? data.players : [];
+      // Старый бэкенд без пагинации (нет total/hasMore) — забираем список целиком.
+      if (data.hasMore === undefined && data.total === undefined) {
+        data = await monitFetchPage(serverId, period, 0, 10000);
+        if (reqId !== st.reqId || panel.hidden) return;
+      }
+
+      const players = (Array.isArray(data.players) ? data.players : []).filter(p => p && p.nick);
+      const total = Number(data.total);
       st.serverId = serverId;
-      st.total = Number(data.total) || players.length;
+      st.total = Number.isFinite(total) && total > 0 ? total : players.length;
       st.loaded = players.length;
-      st.done = !data.hasMore || players.length === 0;
+      st.done = data.hasMore === false || players.length === 0 ||
+        st.loaded >= st.total || players.length % MONIT_PAGE_SIZE !== 0;
       if (titleEl) titleEl.textContent = serverName + " · топ по массе";
 
       if (!players.length) {
@@ -19227,7 +18161,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           ensureMonitMoreEl(box);
           box.scrollTop = 0;
         }
-        monitSetMore(st.done ? "Показаны все игроки: " + st.total : "Прокрутите вниз, чтобы загрузить ещё");
+        monitUpdateMoreEl(st);
+        monitObserveMore();
       }
       monitSetFoot(data.updatedAt);
     } catch (e) {
@@ -19250,21 +18185,31 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     const period = st.period;
     st.loadingMore = true;
     monitSetMore("Загрузка…");
+    let failed = false;
     try {
       const data = await monitFetchPage(st.serverId, period, st.loaded, MONIT_PAGE_SIZE);
       if (reqId !== st.reqId || panel.hidden) return;
-      const players = Array.isArray(data.players) ? data.players : [];
-      if (Number.isFinite(Number(data.total))) st.total = Number(data.total);
-      st.loaded += players.length;
-      st.done = !data.hasMore || players.length === 0;
-      if (players.length) monitAppendRows(players);
-      monitSetMore(st.done ? "Показаны все игроки: " + st.total : "Прокрутите вниз, чтобы загрузить ещё");
+      const raw = Array.isArray(data.players) ? data.players : [];
+      const fresh = raw.filter(p => p && p.nick && (Number(p.rank) || 0) > st.loaded);
+      const total = Number(data.total);
+      if (Number.isFinite(total) && total > 0) st.total = total;
+      if (fresh.length) {
+        monitAppendRows(fresh);
+        st.loaded += fresh.length;
+      }
+      st.done = data.hasMore === false || raw.length === 0 || fresh.length === 0 ||
+        raw.length < MONIT_PAGE_SIZE || (st.total > 0 && st.loaded >= st.total);
       if (data.updatedAt && data.updatedAt !== st.updatedAt) monitSetFoot(data.updatedAt);
     } catch (e) {
       if (reqId !== st.reqId) return;
-      monitSetMore("Ошибка загрузки — прокрутите вниз ещё раз");
+      failed = true;
     } finally {
-      if (reqId === st.reqId) st.loadingMore = false;
+      if (reqId === st.reqId) {
+        st.loadingMore = false;
+        if (failed) monitSetMore("Ошибка загрузки — прокрутите вниз ещё раз или нажмите");
+        else monitUpdateMoreEl(st);
+        monitObserveMore();
+      }
     }
   }
 
@@ -19291,6 +18236,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     panel.hidden = true;
     const st = monitWidgetState;
     st.reqId++;
+    monitDisconnectObserver();
     st.loadingMore = false;
     st.done = true;
     st.serverId = null;
@@ -19350,6 +18296,10 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       topBox.addEventListener("scroll", onMonitTopScroll, { passive: true });
       topBox.addEventListener("wheel", ev => ev.stopPropagation(), { passive: true });
       topBox.addEventListener("click", ev => {
+        if (ev.target.closest(".monit-widget-more")) {
+          monitRequestMore();
+          return;
+        }
         const row = ev.target.closest(".monit-widget-row[data-nick]");
         if (!row) return;
         openMonitPlayerProfile(row.getAttribute("data-id"), row.getAttribute("data-nick"));
@@ -20397,38 +19347,27 @@ function updateRegionOnlineTotals(totals) {
   function showNickClanTab(S, which) {
     const tabN = document.getElementById("tabNicknames");
     const tabC = document.getElementById("tabClans");
-    const tabF = document.getElementById("tabFriends");
     const tabS = document.getElementById("tabSettings");
     const nick = document.getElementById("nickWrap");
     const clan = document.getElementById("clanWrap");
-    const friends = document.getElementById("friendsWrap");
     const settings = document.getElementById("settingsWrap");
     if (!tabN || !tabC || !tabS || !nick || !clan || !settings) return;
     tabN.classList.toggle("active", which === "nicks");
     tabC.classList.toggle("active", which === "clans");
-    if (tabF) tabF.classList.toggle("active", which === "friends");
     tabS.classList.toggle("active", which === "settings");
     nick.style.display = which === "nicks" ? "" : "none";
     clan.style.display = which === "clans" ? "" : "none";
-    if (friends) friends.style.display = which === "friends" ? "" : "none";
     settings.style.display = which === "settings" ? "" : "none";
     updateRestoreBlockVisibility(S);
-    if (which === "friends" && window.AgarFriends) {
-      try {
-        window.AgarFriends.loadFriendsPanel();
-      } catch (_) {}
-    }
   }
   function wireTabsOnce(S) {
     const wrap = document.getElementById("myNickClanTabs");
     const tabN = document.getElementById("tabNicknames");
     const tabC = document.getElementById("tabClans");
-    const tabF = document.getElementById("tabFriends");
     const tabS = document.getElementById("tabSettings");
     if (!wrap || !tabN || !tabC || !tabS || wrap.dataset.wired) return;
     tabN.onclick = () => showNickClanTab(S, "nicks");
     tabC.onclick = () => showNickClanTab(S, "clans");
-    if (tabF) tabF.onclick = () => showNickClanTab(S, "friends");
     tabS.onclick = () => showNickClanTab(S, "settings");
     wrap.dataset.wired = "1";
   }
@@ -20585,14 +19524,6 @@ function updateRegionOnlineTotals(totals) {
       if (typeof window.updateAccountMenuLabel === "function") {
         window.updateAccountMenuLabel();
       }
-      try {
-        if (window.AgarFriends) {
-          window.AgarFriends.onAccount(data);
-          if (typeof window.AgarFriends.loadFriendsPanel === "function") {
-            window.AgarFriends.loadFriendsPanel();
-          }
-        }
-      } catch (_) {}
       const logoutBtn = document.getElementById("logoutButton");
       const authlogEl = document.getElementById("authlog");
       if (logoutBtn) logoutBtn.style.display = "";
@@ -20608,9 +19539,6 @@ function updateRegionOnlineTotals(totals) {
       S.accountData = null;
       localStorage.removeItem("accountData");
       clearAccountToken();
-      try {
-        if (window.AgarFriends) window.AgarFriends.onLogout();
-      } catch (_) {}
       clearRestoreTimestamp();
       const block = document.getElementById("myNicknamesBlock");
       if (block) block.style.display = "none";
@@ -20687,16 +19615,6 @@ function updateRegionOnlineTotals(totals) {
     if (getAccountToken()) loadAccountUserData();
     if (typeof window.updateAccountMenuLabel === "function") {
       window.updateAccountMenuLabel();
-    }
-    try {
-      if (window.AgarFriends && typeof window.AgarFriends.init === "function") {
-        window.AgarFriends.init(S, {
-          accountApiGet,
-          resolveServerId: resolveOfficialServerId
-        });
-      }
-    } catch (err) {
-      console.warn("AgarFriends init failed:", err);
     }
     return {
       displayAccountData,
@@ -24450,7 +23368,6 @@ onReady(() => {
       const uid = player.uid != null ? String(player.uid) : "—";
       const nicks = Math.max(0, Number(player.nicks_count) || 0);
       const clans = Math.max(0, Number(player.clans_count) || 0);
-      const friends = Math.max(0, Number(player.friends) || 0);
       const playerDiv = document.createElement("div");
       playerDiv.classList.add("top-player");
       playerDiv.innerHTML =
@@ -24459,7 +23376,6 @@ onReady(() => {
         `<div class="score" data-n="${level}">${ratingCountText(level)}</div>` +
         `<div class="count" data-n="${nicks}">${ratingCountText(nicks)}</div>` +
         `<div class="count" data-n="${clans}">${ratingCountText(clans)}</div>` +
-        `<div class="count friends-count" data-n="${friends}">${ratingCountText(friends)}</div>` +
         `<div class="skkinn"><img src="${avatar.replace(/"/g, "%22")}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`;
       frag.appendChild(playerDiv);
     });
