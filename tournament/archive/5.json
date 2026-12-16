@@ -1,0 +1,61 @@
+{
+  "id": 5,
+  "num": 5,
+  "name": "Tournament Clanwar 2026",
+  "date": "2026-12-16T12:31:13.208Z",
+  "archivedAt": "2026-12-16T12:31:13.208Z",
+  "totalTeams": 4,
+  "format": "4x4",
+  "mode": "Classic",
+  "reward": "5000р + значок",
+  "teams": [
+    {
+      "players": [
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем"
+      ]
+    },
+    {
+      "players": [
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем"
+      ]
+    },
+    {
+      "players": [
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем"
+      ]
+    },
+    {
+      "players": [
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем",
+        "[clan]  Ожидаем"
+      ]
+    }
+  ],
+  "winners": {
+    "left": [],
+    "right": [],
+    "final": null,
+    "finalCross": [
+      null,
+      null,
+      null
+    ],
+    "finalRR": [
+      null,
+      null,
+      null
+    ]
+  },
+  "winnerTeam": null
+}
