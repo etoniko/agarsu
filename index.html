@@ -1175,99 +1175,6 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
     }
 }
 
-#connect-verify-overlay {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,rgba(7,12,22,0.78) 0%,rgba(7,12,22,0.88) 100%);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    justify-content: center;
-    align-items: center;
-    z-index: 2;
-    pointer-events: auto;
-}
-
-#connect-verify {
-    position: relative;
-    color: #e5edff;
-    text-align: center;
-    padding: 32px 36px;
-    border-radius: 22px;
-    border: 1px solid rgba(2,212,255,0.18);
-    background: linear-gradient(165deg,#0f1a30 0%,#0a1224 55%,#0e172c 100%);
-    min-width: 320px;
-    max-width: min(92vw,420px);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.04) inset,0 0 24px rgba(2,212,255,0.08);
-}
-
-.connect-verify-icon {
-    font-size: 2.6em;
-    color: #02d4ff;
-    margin-bottom: 14px;
-    display: block;
-    text-shadow: 0 0 18px rgba(2,212,255,0.45);
-    animation: connect-verify-pulse 2s ease-in-out infinite;
-}
-
-@keyframes connect-verify-pulse {
-    0%,100% {
-        opacity: 1;
-        transform: scale(1)
-    }
-
-    50% {
-        opacity: 0.85;
-        transform: scale(1.04)
-    }
-}
-
-#connect-verify-title {
-    font-size: 19px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #fff;
-    letter-spacing: 0.02em;
-}
-
-#connect-verify-text {
-    font-size: 14px;
-    color: #9eb4d8;
-    margin-bottom: 18px;
-    line-height: 1.45;
-    min-height: 1.45em;
-}
-
-#connect-verify-reconnect {
-    margin-top: 18px;
-}
-
-#connect-verify-reconnect[hidden] {
-    display: none!important;
-}
-
-.connect-verify-reconnect-btn {
-    cursor: pointer;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 28px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #fff;
-    background: linear-gradient(90deg,#02d4ff,#09f);
-    transition: opacity 0.2s,transform 0.15s;
-    box-shadow: 0 4px 16px rgba(2,212,255,0.25);
-}
-
-.connect-verify-reconnect-btn:hover {
-    opacity: 0.92;
-    transform: scale(1.02);
-}
-
-.connect-verify-reconnect-btn:active {
-    transform: scale(0.98);
-}
-
 .nr {
     width: 150px!important
 }
@@ -8488,7 +8395,7 @@ html, body {
     direction: ltr!important;
 }
 
-.settings-panel label, .settings-panel-title, .settings-field label, .settings-nav-item, .custom-bg-row > span, .color-picker > span, .shop-receipt-head, .shop-price-list li span, .shop-receipt-total span, .shop-support, .store-auth-title, .store-auth-text, .restore-title, .restore-note, .restore-done-block, .ban-banner-title, .connect-verify-title, .connect-verify-text, .skins-gallery-title, .top-info span, .footer a, .share-label, .card-description .step p, .nav-button, .shop-buy-btn {
+.settings-panel label, .settings-panel-title, .settings-field label, .settings-nav-item, .custom-bg-row > span, .color-picker > span, .shop-receipt-head, .shop-price-list li span, .shop-receipt-total span, .shop-support, .store-auth-title, .store-auth-text, .restore-title, .restore-note, .restore-done-block, .ban-banner-title, .skins-gallery-title, .top-info span, .footer a, .share-label, .card-description .step p, .nav-button, .shop-buy-btn {
     overflow-wrap: anywhere;
     word-break: break-word;
     white-space: normal;
@@ -14254,32 +14161,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       ws.close();
     } catch (e) {}
   }
-  function showConnectVerifyOverlay(text) {
-    const overlay = document.getElementById("connect-verify-overlay");
-    hideReconnectPanel();
-    if (overlay) overlay.style.display = "flex";
-    setConnectVerifyText(text);
-  }
-  function hideConnectVerifyOverlay() {
-    const overlay = document.getElementById("connect-verify-overlay");
-    hideReconnectPanel();
-    if (overlay) overlay.style.display = "none";
-  }
-  function setConnectVerifyText(text) {
-    const el = document.getElementById("connect-verify-text");
-    if (el && text != null) el.textContent = text;
-  }
-  function hideReconnectPanel() {
-    const box = document.getElementById("connect-verify-reconnect");
-    if (box) box.hidden = true;
-  }
-  function showReconnectPanel(message) {
-    const overlay = document.getElementById("connect-verify-overlay");
-    if (overlay) overlay.style.display = "flex";
-    setConnectVerifyText(message || "Соединение с сервером потеряно.");
-    const box = document.getElementById("connect-verify-reconnect");
-    if (box) box.hidden = false;
-  }
   function formatBanDuration(sec) {
     sec = Math.max(0, sec | 0);
     const h = Math.floor(sec / 3600);
@@ -14316,8 +14197,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     function scheduleSpectReconnect() {
       clearSpectReconnectTimer();
       if (!isSpectMode() || !S.ma) return;
-      hideReconnectPanel();
-      showConnectVerifyOverlay("Переподключение к серверу…");
       const tryReconnect = () => {
         if (!S.ma || !isSpectMode()) {
           clearSpectReconnectTimer();
@@ -14365,7 +14244,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     function reconnectToServer() {
       hideBanBanner();
-      hideReconnectPanel();
       showConnecting();
     }
     function showConnecting() {
@@ -14392,8 +14270,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       }
       clearJoinChatTimer();
       hideBanBanner();
-      hideReconnectPanel();
-      showConnectVerifyOverlay("Подключение к серверу…");
       if (S.ws) {
         safeCloseSocket(S.ws);
         S.ws = null;
@@ -14403,7 +14279,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       S.wsUrl = wsUrlArg || getGameServerWssUrl(host);
       (_a = hooks.clearWorld) == null ? void 0 : _a.call(hooks);
       try {
-        hideConnectVerifyOverlay();
         S.ws = openGameSocket(S.wsUrl, {
           accountToken: officialHost ? (getAccountToken() || null) : null
         });
@@ -14473,7 +14348,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     function onWsOpen() {
       var _a;
-      setConnectVerifyText("Синхронизация с сервером…");
       S.gameHandshakeDone = false;
       sendCorm();
       (_a = hooks.sendAccountToken) == null ? void 0 : _a.call(hooks);
@@ -14488,8 +14362,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       clearSpectReconnectTimer();
 
       clearSpectateFollow(S);
-      hideConnectVerifyOverlay();
-      hideReconnectPanel();
       (_a = hooks.sendNickName) == null ? void 0 : _a.call(hooks);
 
       if (S.userNickName == null) {
@@ -15614,7 +15486,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       switch (messageType) {
        case ServerOpcode.BAN:
         {
-          hideConnectVerifyOverlay();
           const banRemaining = msg.getUint32(offset, true);
           offset += 4;
           const banReason = getString();
@@ -21496,7 +21367,6 @@ onReady(() => {
     });
     initShareHandlers(S);
     connection.bindVisibilityHandlers();
-    hideReconnectPanel();
     function startGameLoop() {
       const urlParams = new URLSearchParams(window.location.search);
       const hash = wHandle.location.hash;
