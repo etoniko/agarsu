@@ -1238,13 +1238,6 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
     min-height: 1.45em;
 }
 
-#turnstile-widget {
-    display: flex;
-    justify-content: center;
-    min-height: 65px;
-    margin: 12px auto;
-}
-
 #connect-verify-reconnect {
     margin-top: 18px;
 }
@@ -8938,7 +8931,6 @@ html.reduce-motion .overlays *::after {
 
 </style>
     <style>html,body{background:#070c16}</style>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
   <div id="overlays" class="overlays">
@@ -9620,7 +9612,6 @@ html.reduce-motion .overlays *::after {
       <i id="connect-verify-icon" class="fas fa-shield-halved connect-verify-icon" aria-hidden="true"></i>
       <div id="connect-verify-title" data-en="Security check" data-tr="Güvenlik kontrolü" data-zh="安全检查" data-ar="فحص الأمان" data-es="Comprobación de seguridad" data-pl="Kontrola bezpieczeństwa" data-de="Sicherheitsprüfung" data-uk="Перевірка безпеки">Проверка безопасности</div>
       <div id="connect-verify-text" data-en="Connecting to server…" data-tr="Sunucuya bağlanılıyor…" data-zh="正在连接服务器…" data-ar="جارٍ الاتصال بالخادم…" data-es="Conectando al servidor…" data-pl="Łączenie z serwerem…" data-de="Verbindung zum Server…" data-uk="Підключення до сервера…">Подождите, идёт подключение к серверу…</div>
-      <div id="turnstile-widget"></div>
       <div id="connect-verify-reconnect" hidden>
         <button type="button" id="connect-verify-reconnect-btn" class="connect-verify-reconnect-btn" data-en="Reconnect" data-tr="Yeniden bağlan" data-zh="重新连接" data-ar="إعادة الاتصال" data-es="Reconectar" data-pl="Połącz ponownie" data-de="Erneut verbinden" data-uk="Перепідключитися">Переподключиться</button>
       </div>
@@ -14233,70 +14224,10 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       }
     }
   }
-  const TURNSTILE_SITE_KEY = "0x4AAAAAAGoHw5LCKA6tAthZ";
-  let turnstileWidgetId = null;
-  function waitForTurnstile() {
-    if (window.turnstile) return Promise.resolve(window.turnstile);
-    return new Promise((resolve, reject) => {
-      const deadline = Date.now() + 10000;
-      function poll() {
-        if (window.turnstile) {
-          resolve(window.turnstile);
-          return;
-        }
-        if (Date.now() >= deadline) {
-          reject(new Error("Cloudflare Turnstile failed to load"));
-          return;
-        }
-        setTimeout(poll, 50);
-      }
-      poll();
-    });
-  }
-  async function fetchTurnstileToken(ui = {}) {
-    if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY === "PASTE_SITE_KEY_FROM_CLOUDFLARE") {
-      throw new Error("Set TURNSTILE_SITE_KEY in this client before connecting");
-    }
-    const container = document.getElementById("turnstile-widget");
-    if (!container) throw new Error("Turnstile widget container is missing");
-    if (typeof ui.setText === "function") ui.setText("Пройдите проверку Cloudflare, чтобы продолжить.");
-
-    const turnstile = await waitForTurnstile();
-    if (turnstileWidgetId !== null) {
-      turnstile.remove(turnstileWidgetId);
-      turnstileWidgetId = null;
-    }
-    container.innerHTML = "";
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      const fail = message => {
-        if (settled) return;
-        settled = true;
-        reject(new Error(message));
-      };
-      turnstileWidgetId = turnstile.render(container, {
-        sitekey: TURNSTILE_SITE_KEY,
-        action: "game_connect",
-        callback: token => {
-          if (settled) return;
-          if (typeof token !== "string" || !token) {
-            fail("Cloudflare returned an empty token");
-            return;
-          }
-          settled = true;
-          if (typeof ui.setText === "function") ui.setText("Проверка пройдена. Подключение к игровому серверу…");
-          resolve(token);
-        },
-        "error-callback": () => fail("Cloudflare verification failed"),
-        "expired-callback": () => fail("Cloudflare verification expired")
-      });
-    });
-  }
-  function openGameSocket(wsUrl, {accountToken, turnstileToken} = {}) {
+  function openGameSocket(wsUrl, {accountToken} = {}) {
     const qs = new URLSearchParams;
     if (isOfficialAgarHost(wsUrl)) {
       if (accountToken) qs.set("accountToken", accountToken);
-      if (turnstileToken) qs.set("cfTurnstileToken", turnstileToken);
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.has("spect") ||
           urlParams.has("spectator") ||
@@ -14349,10 +14280,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   function setConnectVerifyText(text) {
     const el = document.getElementById("connect-verify-text");
     if (el && text != null) el.textContent = text;
-  }
-  function setConnectVerifyTransferVisible(show) {
-    const el = document.getElementById("turnstile-widget");
-    if (el) el.style.display = show ? "" : "none";
   }
   function hideReconnectPanel() {
     const box = document.getElementById("connect-verify-reconnect");
@@ -14443,9 +14370,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       hideReconnectPanel();
       showConnecting();
     }
-    async function fetchTurnstileToken2() {
-      return fetchTurnstileToken({ setText: setConnectVerifyText });
-    }
     function showConnecting() {
       const wsUrl = getGameServerWssUrl(S.CONNECTION_URL);
       if (S.ws && S.ws.readyState === WebSocket.OPEN && S.currentWebSocketUrl === wsUrl) {
@@ -14480,38 +14404,9 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       S.wsUrl = wsUrlArg || getGameServerWssUrl(host);
       (_a = hooks.clearWorld) == null ? void 0 : _a.call(hooks);
       try {
-        let turnstileToken = null;
-        const officialHost = isOfficialAgarHost(host);
-        const requiresTurnstile = officialHost && !isSpectMode();
-        if (requiresTurnstile) {
-          try {
-            turnstileToken = await fetchTurnstileToken2();
-          } catch (err) {
-            if (attemptId !== S.connectAttemptId) return;
-            console.error("Cloudflare verification error:", err);
-            if (isSpectMode()) {
-              scheduleSpectReconnect();
-            } else {
-              showReconnectPanel("Не удалось пройти проверку Cloudflare. Нажмите, чтобы повторить.");
-            }
-            return;
-          }
-        }
-        if (attemptId !== S.connectAttemptId) return;
-        if (requiresTurnstile && !turnstileToken) {
-          if (isSpectMode()) {
-            scheduleSpectReconnect();
-          } else {
-            showReconnectPanel("Не удалось пройти проверку Cloudflare. Нажмите, чтобы повторить.");
-          }
-          return;
-        }
-        if (!requiresTurnstile) {
-          hideConnectVerifyOverlay();
-        }
+        hideConnectVerifyOverlay();
         S.ws = openGameSocket(S.wsUrl, {
-          accountToken: officialHost ? (getAccountToken() || null) : null,
-          turnstileToken
+          accountToken: officialHost ? (getAccountToken() || null) : null
         });
 
         S.ws.onopen = onWsOpen;
@@ -14656,7 +14551,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       clearHiddenTabDisconnectTimer,
       scheduleHiddenTabDisconnect,
       reconnectToServer,
-      fetchTurnstileToken: fetchTurnstileToken2,
       showConnecting,
       wsConnect,
       wsSend,
