@@ -4050,13 +4050,6 @@ img.skin-strip-anim {
     font-weight: 700;
 }
 
-.monit-widget-sub {
-    font-size: 11px;
-    color: #8b93a7;
-    margin-top: 3px;
-    line-height: 1.35;
-}
-
 .monit-widget-close {
     border: 0;
     background: transparent;
@@ -4101,18 +4094,28 @@ img.skin-strip-anim {
     margin-bottom: 8px;
 }
 
-.monit-widget-top-head {
-    margin: 2px 0 6px;
-    font-size: 11px;
-    color: #8b93a7;
-}
-
 .monit-widget-top {
-    max-height: 320px;
+    max-height: 260px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid #2d3345;
     border-radius: 10px;
     background: rgba(0,0,0,.2);
+}
+
+.monit-widget-empty {
+    padding: 12px 8px;
+    font-size: 12px;
+    color: #8b93a7;
+    text-align: center;
+}
+
+.monit-widget-more {
+    padding: 7px 8px;
+    font-size: 11px;
+    color: #8b93a7;
+    text-align: center;
+    user-select: none;
 }
 
 .monit-widget-row {
@@ -7581,18 +7584,6 @@ img.skin-strip-anim {
     opacity: 0.7;
 }
 
-.chatexit-record {
-    color: gold;
-    background: red;
-    padding: 10px;
-    border-radius: 10px;
-    opacity: 0.9;
-    font-weight: 600;
-    white-space: normal;
-    word-break: break-word;
-    text-align: center;
-}
-
 .chatX_msg:hover {
     background: rgb(91 91 91 / 69%);
 }
@@ -10148,7 +10139,6 @@ html.reduce-motion .overlays *::after {
     <div class="monit-widget-head">
       <div>
         <div class="monit-widget-title" id="monitWidgetTitle">Топ по массе</div>
-        <div class="monit-widget-sub" id="monitWidgetSub"></div>
       </div>
       <button type="button" class="monit-widget-close" id="monitWidgetClose" aria-label="Закрыть"><i class="fa fa-close"></i></button>
     </div>
@@ -10159,7 +10149,6 @@ html.reduce-motion .overlays *::after {
       <button type="button" data-h="alltime">За всё время</button>
     </div>
     <div class="monit-widget-err" id="monitWidgetErr" hidden></div>
-    <div class="monit-widget-top-head">Топ 10 по массе · клик → статистика</div>
     <div class="monit-widget-top" id="monitWidgetTop"></div>
     <div class="monit-widget-foot" id="monitWidgetFoot"></div>
   </div>
@@ -19011,14 +19000,20 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
   var STATS_PAGE_URL = "https://agar.su/stats/";
   var STATS_PROFILE_BASE = "https://agar.su/stats/users/?id=";
   var STATS_CLAN_PROFILE_BASE = "https://agar.su/stats/clans/?id=";
-  var STATS_RECORDS_FEED = STATS_API + "/api/records/feed";
 
-  var STATS_FEED_ENABLED = true;
-  var STATS_FEED_POLL_MS = 60000;
-  var STATS_FEED_STORAGE_KEY = "agar_stats_feed_since";
-
-  var monitWidgetState = { period: "today", loading: false, reqId: 0 };
+  var MONIT_PAGE_SIZE = 15;
   var MONIT_PERIOD_LABELS = { today: "сегодня", yesterday: "вчера", year: "за год", alltime: "за всё время" };
+  var monitWidgetState = {
+    period: "today",
+    reqId: 0,
+    serverId: null,
+    updatedAt: null,
+    total: 0,
+    loaded: 0,
+    done: true,
+    loadingMore: false,
+    agoTimer: null
+  };
 
   function monitEscapeHtml(s) {
     return String(s ?? "")
@@ -19028,17 +19023,25 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       .replace(/"/g, "&quot;");
   }
 
-  function monitFmtTime(iso) {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    if (isNaN(d)) return "—";
-    return d.toLocaleString("ru-RU", {
-      timeZone: "Europe/Moscow",
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+  function monitPlural(n, one, few, many) {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
+  function monitFmtAgo(iso) {
+    const ms = Date.parse(iso || "");
+    if (!Number.isFinite(ms)) return "—";
+    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return "только что";
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + " " + monitPlural(min, "минуту", "минуты", "минут") + " назад";
+    const hours = Math.floor(min / 60);
+    if (hours < 24) return hours + " " + monitPlural(hours, "час", "часа", "часов") + " назад";
+    const days = Math.floor(hours / 24);
+    return days + " " + monitPlural(days, "день", "дня", "дней") + " назад";
   }
 
   function monitFmtScore(n) {
@@ -19056,27 +19059,89 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
   }
 
-  function renderMonitTopList(players) {
+  function monitSetMore(text) {
+    const more = document.getElementById("monitWidgetMore");
+    if (more) more.textContent = text || "";
+  }
+
+  function monitCreateRow(r) {
+    const row = document.createElement("div");
+    row.className = "monit-widget-row";
+    row.dataset.id = r.id != null ? String(r.id) : "";
+    row.dataset.nick = r.nick || "—";
+    row.innerHTML =
+      '<span class="monit-widget-place">#' + (Number(r.rank) || 0) + "</span>" +
+      '<span class="monit-widget-nick-slot"><span class="monit-widget-nick">' + monitEscapeHtml(r.nick || "—") + "</span></span>" +
+      '<span class="monit-widget-mass">' + monitEscapeHtml(monitFmtScore(r.score)) + "</span>";
+    return row;
+  }
+
+  function ensureMonitMoreEl(box) {
+    let more = document.getElementById("monitWidgetMore");
+    if (!more) {
+      more = document.createElement("div");
+      more.id = "monitWidgetMore";
+      more.className = "monit-widget-more";
+    }
+    box.appendChild(more);
+    return more;
+  }
+
+  function monitAppendRows(players) {
     const box = document.getElementById("monitWidgetTop");
     if (!box) return;
-    const top10 = (players || []).slice(0, 10);
-    if (!top10.length) {
-      box.innerHTML = '<div class="monit-widget-row" style="cursor:default;color:#8b93a7">Пока нет топа за этот период</div>';
+    const more = ensureMonitMoreEl(box);
+    const frag = document.createDocumentFragment();
+    for (const r of players || []) frag.appendChild(monitCreateRow(r));
+    box.insertBefore(frag, more);
+  }
+
+  function monitRenderEmpty(text) {
+    const box = document.getElementById("monitWidgetTop");
+    if (!box) return;
+    box.innerHTML = "";
+    const div = document.createElement("div");
+    div.className = "monit-widget-empty";
+    div.textContent = text;
+    box.appendChild(div);
+  }
+
+  function monitStopAgoTimer() {
+    if (monitWidgetState.agoTimer) {
+      clearInterval(monitWidgetState.agoTimer);
+      monitWidgetState.agoTimer = null;
+    }
+  }
+
+  function monitUpdateFootAgo() {
+    const el = document.getElementById("monitWidgetAgo");
+    if (el) el.textContent = monitFmtAgo(monitWidgetState.updatedAt);
+  }
+
+  function monitSetFoot(updatedAt) {
+    const footEl = document.getElementById("monitWidgetFoot");
+    monitWidgetState.updatedAt = updatedAt || null;
+    monitStopAgoTimer();
+    if (!footEl) return;
+    if (!updatedAt) {
+      footEl.innerHTML = "";
       return;
     }
-    box.innerHTML = "";
-    for (let idx = 0; idx < top10.length; idx++) {
-      const r = top10[idx];
-      const row = document.createElement("div");
-      row.className = "monit-widget-row";
-      row.dataset.id = r.id != null ? String(r.id) : "";
-      row.dataset.nick = r.nick || "—";
-      row.innerHTML =
-        '<span class="monit-widget-place">#' + (idx + 1) + "</span>" +
-        '<span class="monit-widget-nick-slot"><span class="monit-widget-nick">' + monitEscapeHtml(r.nick || "—") + "</span></span>" +
-        '<span class="monit-widget-mass">' + monitEscapeHtml(monitFmtScore(r.score)) + "</span>";
-      box.appendChild(row);
-    }
+    footEl.innerHTML = '<span>обновлено: <strong id="monitWidgetAgo"></strong></span>';
+    monitUpdateFootAgo();
+    monitWidgetState.agoTimer = setInterval(monitUpdateFootAgo, 30000);
+  }
+
+  function monitFetchPage(serverId, period, offset, limit) {
+    const url = STATS_API + "/api/server/" + encodeURIComponent(serverId) +
+      "?period=" + encodeURIComponent(period) +
+      "&offset=" + encodeURIComponent(offset) +
+      "&limit=" + encodeURIComponent(limit) +
+      "&playersOnly=1&compact=1";
+    return fetch(url).then(res => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
   }
 
   function currentMonitServerId() {
@@ -19100,22 +19165,34 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     const panel = document.getElementById("monit-widget");
     const errEl = document.getElementById("monitWidgetErr");
     const titleEl = document.getElementById("monitWidgetTitle");
-    const subEl = document.getElementById("monitWidgetSub");
     const footEl = document.getElementById("monitWidgetFoot");
+    const box = document.getElementById("monitWidgetTop");
     if (!panel || panel.hidden) return;
-    const period = MONIT_PERIOD_LABELS[monitWidgetState.period] ? monitWidgetState.period : "today";
-    const periodLabel = MONIT_PERIOD_LABELS[period];
-    const reqId = ++monitWidgetState.reqId;
-    monitWidgetState.loading = true;
-    if (errEl) errEl.hidden = true;
+    const st = monitWidgetState;
+    const period = MONIT_PERIOD_LABELS[st.period] ? st.period : "today";
+    const reqId = ++st.reqId;
+
+    monitStopAgoTimer();
+    st.loadingMore = false;
+    st.serverId = null;
+    st.updatedAt = null;
+    st.total = 0;
+    st.loaded = 0;
+    st.done = true;
+    if (errEl) {
+      errEl.hidden = true;
+      errEl.textContent = "";
+    }
     if (titleEl) titleEl.textContent = "Топ по массе";
     if (footEl) footEl.innerHTML = "";
+    if (box) {
+      box.innerHTML = "";
+      box.scrollTop = 0;
+    }
 
     const serverId = currentMonitServerId();
     if (!serverId) {
-      monitWidgetState.loading = false;
-      if (subEl) subEl.textContent = "Только официальные серверы agar.su (FFA / MS)";
-      renderMonitTopList(null);
+      monitRenderEmpty("Топ недоступен на этом сервере");
       if (errEl) {
         errEl.hidden = false;
         errEl.textContent = "Сейчас выбран не официальный сервер — топ недоступен.";
@@ -19123,45 +19200,81 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       return;
     }
 
-    if (subEl) subEl.textContent = "загрузка…";
     try {
-      const url = STATS_API + "/api/server/" + encodeURIComponent(serverId) +
-        "?period=" + encodeURIComponent(period) + "&limit=10";
-      const res = await fetch(url);
-      if (reqId !== monitWidgetState.reqId) return;
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      if (reqId !== monitWidgetState.reqId) return;
+      const data = await monitFetchPage(serverId, period, 0, MONIT_PAGE_SIZE);
+      if (reqId !== st.reqId || panel.hidden) return;
 
       const serverName = data.name || serverId;
       if (data.kind !== "mass") {
         if (titleEl) titleEl.textContent = serverName + " · топ";
-        if (subEl) subEl.textContent = "Топ по массе доступен только на серверах с массой";
-        renderMonitTopList(null);
+        monitRenderEmpty("Топ по массе доступен только на серверах с массой");
         return;
       }
 
       const players = Array.isArray(data.players) ? data.players : [];
+      st.serverId = serverId;
+      st.total = Number(data.total) || players.length;
+      st.loaded = players.length;
+      st.done = !data.hasMore || players.length === 0;
       if (titleEl) titleEl.textContent = serverName + " · топ по массе";
-      if (subEl) subEl.textContent = "Лучшие результаты · " + periodLabel;
-      if (footEl) {
-        const leader = players[0];
-        footEl.innerHTML =
-          (leader ? "<span>лидер: <strong>" + monitEscapeHtml(monitFmtScore(leader.score)) + "</strong></span>" : "") +
-          "<span>обновлено: <strong>" + monitEscapeHtml(monitFmtTime(data.updatedAt)) + "</strong></span>";
+
+      if (!players.length) {
+        monitRenderEmpty("Пока нет игроков за этот период");
+      } else {
+        if (box) {
+          box.innerHTML = "";
+          monitAppendRows(players);
+          ensureMonitMoreEl(box);
+          box.scrollTop = 0;
+        }
+        monitSetMore(st.done ? "Показаны все игроки: " + st.total : "Прокрутите вниз, чтобы загрузить ещё");
       }
-      renderMonitTopList(players);
+      monitSetFoot(data.updatedAt);
     } catch (e) {
-      if (reqId !== monitWidgetState.reqId) return;
-      renderMonitTopList(null);
-      if (footEl) footEl.innerHTML = "";
-      if (subEl) subEl.textContent = "";
+      if (reqId !== st.reqId) return;
+      monitRenderEmpty("Не удалось загрузить топ");
       if (errEl) {
         errEl.hidden = false;
         errEl.textContent = "Не удалось загрузить топ: " + (e.message || e);
       }
+    }
+  }
+
+  async function loadMonitMore() {
+    const st = monitWidgetState;
+    const panel = document.getElementById("monit-widget");
+    const box = document.getElementById("monitWidgetTop");
+    if (!panel || panel.hidden || !box) return;
+    if (st.loadingMore || st.done || !st.serverId) return;
+    const reqId = st.reqId;
+    const period = st.period;
+    st.loadingMore = true;
+    monitSetMore("Загрузка…");
+    try {
+      const data = await monitFetchPage(st.serverId, period, st.loaded, MONIT_PAGE_SIZE);
+      if (reqId !== st.reqId || panel.hidden) return;
+      const players = Array.isArray(data.players) ? data.players : [];
+      if (Number.isFinite(Number(data.total))) st.total = Number(data.total);
+      st.loaded += players.length;
+      st.done = !data.hasMore || players.length === 0;
+      if (players.length) monitAppendRows(players);
+      monitSetMore(st.done ? "Показаны все игроки: " + st.total : "Прокрутите вниз, чтобы загрузить ещё");
+      if (data.updatedAt && data.updatedAt !== st.updatedAt) monitSetFoot(data.updatedAt);
+    } catch (e) {
+      if (reqId !== st.reqId) return;
+      monitSetMore("Ошибка загрузки — прокрутите вниз ещё раз");
     } finally {
-      if (reqId === monitWidgetState.reqId) monitWidgetState.loading = false;
+      if (reqId === st.reqId) st.loadingMore = false;
+    }
+  }
+
+  function onMonitTopScroll() {
+    const box = document.getElementById("monitWidgetTop");
+    if (!box) return;
+    const st = monitWidgetState;
+    if (st.loadingMore || st.done || !st.serverId) return;
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 80) {
+      loadMonitMore();
     }
   }
 
@@ -19174,7 +19287,31 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
 
   function closeMonitWidget() {
     const panel = document.getElementById("monit-widget");
-    if (panel) panel.hidden = true;
+    if (!panel) return;
+    panel.hidden = true;
+    const st = monitWidgetState;
+    st.reqId++;
+    st.loadingMore = false;
+    st.done = true;
+    st.serverId = null;
+    st.updatedAt = null;
+    st.total = 0;
+    st.loaded = 0;
+    monitStopAgoTimer();
+    const box = document.getElementById("monitWidgetTop");
+    if (box) {
+      box.innerHTML = "";
+      box.scrollTop = 0;
+    }
+    const footEl = document.getElementById("monitWidgetFoot");
+    if (footEl) footEl.innerHTML = "";
+    const errEl = document.getElementById("monitWidgetErr");
+    if (errEl) {
+      errEl.hidden = true;
+      errEl.textContent = "";
+    }
+    const titleEl = document.getElementById("monitWidgetTitle");
+    if (titleEl) titleEl.textContent = "Топ по массе";
   }
 
   function toggleMonitWidget() {
@@ -19210,6 +19347,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     if (topBox && !topBox._monitBound) {
       topBox._monitBound = true;
+      topBox.addEventListener("scroll", onMonitTopScroll, { passive: true });
+      topBox.addEventListener("wheel", ev => ev.stopPropagation(), { passive: true });
       topBox.addEventListener("click", ev => {
         const row = ev.target.closest(".monit-widget-row[data-nick]");
         if (!row) return;
@@ -19306,100 +19445,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     el.setAttribute("data-uk", labels.uk);
   }
 
-  function formatChatClock(date) {
-    const d = date instanceof Date ? date : new Date();
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    return hh + ":" + mm;
-  }
-
-  function pushStatsSystemChat(S, hooks, text) {
-    if (!S || !Array.isArray(S.chatBoard) || !text) return;
-    S.chatBoard.push({
-      pId: 0,
-      playerXp: 0,
-      playerLevel: -1,
-      name: "Agar.su",
-      color: "#ffd54f",
-      message: String(text),
-      time: formatChatClock(new Date),
-      isStatsRecord: true
-    });
-    if (typeof hooks.drawChatBoard === "function") hooks.drawChatBoard();
-    else if (typeof drawChatBoard === "function") {
-      try {
-        drawChatBoard(S, hooks);
-      } catch (_) {}
-    }
-  }
-
-  function startStatsRecordFeed(S, hooks) {
-    if (!STATS_FEED_ENABLED) return;
-    if (S.__statsFeedStarted) return;
-    S.__statsFeedStarted = true;
-    let sinceId = "";
-    try {
-      sinceId = localStorage.getItem(STATS_FEED_STORAGE_KEY) || "";
-    } catch (_) {}
-
-    async function tick() {
-      try {
-        const url = STATS_RECORDS_FEED + (sinceId ? "?since=" + encodeURIComponent(sinceId) : "?since=");
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const data = await res.json();
-        const events = Array.isArray(data.events) ? data.events : [];
-        if (!events.length) return;
-
-        const currentServerId = resolveOfficialServerId(S.CONNECTION_URL || S.SELECTED_SERVER || S.wsUrl || "");
-
-        for (const ev of events) {
-          const messages = Array.isArray(ev.messages) ? ev.messages : [];
-          for (const msg of messages) {
-            if (!msg || !msg.text) continue;
-
-            if (msg.server) {
-              const sid = String(msg.server).toLowerCase();
-              if (sid.startsWith("pvp") || sid.startsWith("tournament")) continue;
-            }
-            if (msg.scope === "global") {
-
-              const evServer = String(ev.server || "").toLowerCase();
-              if (evServer.startsWith("pvp") || evServer.startsWith("tournament")) continue;
-              pushStatsSystemChat(S, hooks, msg.text);
-            } else if (msg.scope === "server") {
-              if (currentServerId && msg.server && currentServerId === msg.server) {
-
-                const cur = String(currentServerId).toLowerCase();
-                if (cur.startsWith("pvp") || cur.startsWith("tournament")) continue;
-                pushStatsSystemChat(S, hooks, msg.text);
-              }
-            }
-          }
-          if (ev.id) sinceId = ev.id;
-        }
-        try {
-          localStorage.setItem(STATS_FEED_STORAGE_KEY, sinceId);
-        } catch (_) {}
-      } catch (_) {}
-    }
-
-    (async () => {
-      try {
-        const res = await fetch(STATS_RECORDS_FEED);
-        if (!res.ok) return;
-        const data = await res.json();
-        const events = Array.isArray(data.events) ? data.events : [];
-        if (events.length) {
-          sinceId = events[events.length - 1].id || sinceId;
-          try {
-            localStorage.setItem(STATS_FEED_STORAGE_KEY, sinceId);
-          } catch (_) {}
-        }
-      } catch (_) {}
-      setInterval(tick, STATS_FEED_POLL_MS);
-    })();
-  }
   var FORBIDDEN_NICK_CHARS = [ "﷽", "𒐫", "𒈙", "⸻", "꧅", "ဪ", "௵", "௸", "‱", "ㅤ", "⁣", "‎ ", "​", "‌", "‍", "‎", "‏", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", "​", "\ufeff", "", " ", "⠀", "ﾠ", "卐", "卍" ];
   function getStarClass(level) {
     if (level >= 1 && level < 50) return "";
@@ -21107,15 +21152,6 @@ function updateRegionOnlineTotals(totals) {
   function renderChatMessage(S, hooks, lastMessage, msgIndex) {
     var _a, _b;
     if (!lastMessage) return;
-    if (lastMessage.isStatsRecord) {
-      const simpleDiv = document.createElement("div");
-      simpleDiv.className = "chatexit chatexit-record";
-      simpleDiv.dataset.chatIdx = String(msgIndex);
-      simpleDiv.textContent = lastMessage.message || "";
-      document.getElementById("chatX_feed").appendChild(simpleDiv);
-      if (S.chatStickToBottom !== false) scrollChatToLatest(document.getElementById("chatX_feed"));
-      return;
-    }
     if (lastMessage.message && lastMessage.message.toLowerCase().includes("вoшёл в игру")) {
       const simpleDiv = document.createElement("div");
       simpleDiv.className = "chatexit";
@@ -21388,7 +21424,6 @@ function updateRegionOnlineTotals(totals) {
       drawChatBoard: () => drawChatBoard(S, hooks)
     };
     S.__drawChatBoard = () => drawChatBoard(S, chatHooks);
-    startStatsRecordFeed(S, chatHooks);
     return {
       addChat: (view, offset) => addChat(S, chatHooks, view, offset),
       drawChatBoard: () => drawChatBoard(S, chatHooks),
