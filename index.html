@@ -9607,16 +9607,6 @@ html.reduce-motion .overlays *::after {
     <button type="button" id="touch-eject" class="touch-btn touch-eject" aria-label="Eject"><img src="./photo/eject.png" alt=""></button>
     <button type="button" id="touch-split" class="touch-btn touch-split" aria-label="Split"><img src="./photo/split.png" alt=""></button>
   </div>
-  <div id="connect-verify-overlay" class="inl-13">
-    <div id="connect-verify">
-      <i id="connect-verify-icon" class="fas fa-shield-halved connect-verify-icon" aria-hidden="true"></i>
-      <div id="connect-verify-title" data-en="Security check" data-tr="Güvenlik kontrolü" data-zh="安全检查" data-ar="فحص الأمان" data-es="Comprobación de seguridad" data-pl="Kontrola bezpieczeństwa" data-de="Sicherheitsprüfung" data-uk="Перевірка безпеки">Проверка безопасности</div>
-      <div id="connect-verify-text" data-en="Connecting to server…" data-tr="Sunucuya bağlanılıyor…" data-zh="正在连接服务器…" data-ar="جارٍ الاتصال بالخادم…" data-es="Conectando al servidor…" data-pl="Łączenie z serwerem…" data-de="Verbindung zum Server…" data-uk="Підключення до сервера…">Подождите, идёт подключение к серверу…</div>
-      <div id="connect-verify-reconnect" hidden>
-        <button type="button" id="connect-verify-reconnect-btn" class="connect-verify-reconnect-btn" data-en="Reconnect" data-tr="Yeniden bağlan" data-zh="重新连接" data-ar="إعادة الاتصال" data-es="Reconectar" data-pl="Połącz ponownie" data-de="Erneut verbinden" data-uk="Перепідключитися">Переподключиться</button>
-      </div>
-    </div>
-  </div>
   </div>
   <div class="noscroll chatX_window" id="chatX_window">
     <div class="chatX_top" id="chatX_top">
@@ -14362,6 +14352,17 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         } catch (e) {}
       }, S.HIDDEN_TAB_DISCONNECT_MS);
     }
+    function scheduleAutoReconnect(delay) {
+      if (S.reconnectTimer) return;
+      S.reconnectTimer = setTimeout(() => {
+        S.reconnectTimer = null;
+        if (!S.ma || document.hidden) {
+          S.reconnectWhenVisible = true;
+          return;
+        }
+        reconnectToServer();
+      }, delay == null ? 1500 : delay);
+    }
     function reconnectToServer() {
       hideBanBanner();
       hideReconnectPanel();
@@ -14398,6 +14399,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         S.ws = null;
       }
       const host = S.CONNECTION_URL;
+      const officialHost = isOfficialAgarHost(host);
       S.wsUrl = wsUrlArg || getGameServerWssUrl(host);
       (_a = hooks.clearWorld) == null ? void 0 : _a.call(hooks);
       try {
@@ -14418,7 +14420,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         if (isSpectMode()) {
           scheduleSpectReconnect();
         } else {
-          showReconnectPanel("Ошибка подключения. Нажмите, чтобы повторить.");
+          scheduleAutoReconnect(2500);
         }
       } finally {
         if (attemptId === S.connectAttemptId) {
@@ -14527,9 +14529,13 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         scheduleSpectReconnect();
         return;
       }
-      const msg = S.wsClosedByHiddenTab ? "Вкладка была неактивна более 60 секунд. Нажмите, чтобы переподключиться." : "Соединение с сервером потеряно. Нажмите, чтобы переподключиться.";
-      S.wsClosedByHiddenTab = false;
-      showReconnectPanel(msg);
+      if (S.wsClosedByHiddenTab) {
+        S.wsClosedByHiddenTab = false;
+        // Вкладка была скрыта >60 с — переподключимся, как только она снова станет активной.
+        S.reconnectWhenVisible = true;
+        return;
+      }
+      scheduleAutoReconnect();
     }
     function bindVisibilityHandlers() {
       document.addEventListener("visibilitychange", () => {
@@ -14537,6 +14543,10 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           scheduleHiddenTabDisconnect();
         } else {
           clearHiddenTabDisconnectTimer();
+          if (S.reconnectWhenVisible) {
+            S.reconnectWhenVisible = false;
+            reconnectToServer();
+          }
         }
       });
     }
@@ -16954,11 +16964,6 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     S.localStickerHeld = false;
     S.localStickerId = null;
     ensureStickerState(S);
-    const reconnectBtn = document.getElementById("connect-verify-reconnect-btn");
-    if (reconnectBtn && !reconnectBtn.dataset.bound) {
-      reconnectBtn.dataset.bound = "1";
-      reconnectBtn.addEventListener("click", hooks.reconnectToServer);
-    }
     S.mainCanvas = S.nCanvas = document.getElementById("canvas");
     S.ctx = S.mainCanvas.getContext("2d");
     function syncMouseFromEvent(event2) {
