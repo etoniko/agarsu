@@ -150,41 +150,224 @@
             pointer-events: none;
         }
 
+        /* Крестик удаления — всегда виден в левом верхнем углу каждого кадра */
         .circle-item .remove-btn {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 32px;
-            height: 32px;
+            top: 5px;
+            left: 5px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.95);
+            border: 2px solid rgba(255, 255, 255, 0.95);
             background: rgba(234, 67, 53, 0.95);
             color: #fff;
-            font-size: 14px;
+            font-size: 11px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            z-index: 10;
-            box-shadow: 0 4px 20px rgba(234, 67, 53, 0.5);
-            pointer-events: none;
-        }
-
-        .circle-item:hover .remove-btn {
             opacity: 1;
+            z-index: 12;
+            box-shadow: 0 3px 12px rgba(234, 67, 53, 0.55);
             pointer-events: auto;
         }
 
         .circle-item .remove-btn:hover {
             background: #d33426;
-            transform: translate(-50%, -50%) scale(1.15);
-            box-shadow: 0 6px 28px rgba(234, 67, 53, 0.7);
+            transform: scale(1.15);
+            box-shadow: 0 5px 18px rgba(234, 67, 53, 0.75);
         }
 
-        .circle-item .remove-btn i { font-size: 12px; }
+        .circle-item .remove-btn i { font-size: 10px; }
+
+        /* Выделение кадров (для массового удаления) */
+        .circle-item.selected {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.35), 0 8px 24px rgba(26, 115, 232, 0.25);
+        }
+
+        .circle-item .select-check {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid #c5cad1;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 11;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .circle-item .select-check { font-size: 12px; font-weight: 900; line-height: 1; }
+        .circle-item .remove-btn { font-family: Arial, "Segoe UI", sans-serif; font-weight: 900; line-height: 1; }
+
+        .circle-item.selected .select-check {
+            background: #1a73e8;
+            border-color: #fff;
+            color: #fff;
+        }
+
+        /* Панель выделения по номерам */
+        .select-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            border: 1px solid #e8ecf0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            color: #1a1a2e;
+        }
+
+        .select-bar label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .select-bar i { color: #1a73e8; }
+
+        .select-bar input[type="text"] {
+            flex: 1 1 220px;
+            min-width: 160px;
+            padding: 6px 10px;
+            border: 1px solid #d0d4d9;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            outline: none;
+            color: #1a1a2e;
+            background: #fff;
+        }
+
+        .select-bar input[type="text"]:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
+
+        .select-bar .btn {
+            padding: 6px 12px;
+            font-size: 0.72rem;
+        }
+
+        .select-bar .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .select-hint {
+            flex: 1 1 100%;
+            color: #5f6368;
+            font-size: 0.68rem;
+            line-height: 1.35;
+        }
+
+        .select-hint.warn {
+            color: #ea4335;
+            font-weight: 600;
+        }
+
+        /* Кнопки быстрого выделения (без ручного ввода) */
+        .select-quick {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex: 1 1 100%;
+        }
+
+        .select-quick .quick-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #5f6368;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            margin-right: 2px;
+        }
+
+        .quick-btn {
+            cursor: pointer;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-weight: 600;
+            font-size: 0.72rem;
+            line-height: 1;
+            color: #1a1a2e;
+            background: #fff;
+            border: 1px solid #d0d4d9;
+            border-radius: 999px;
+            padding: 6px 11px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .quick-btn:hover {
+            border-color: #1a73e8;
+            color: #1a73e8;
+            background: #e8f0fe;
+        }
+
+        .quick-btn.active,
+        .quick-btn.active:hover {
+            background: #1a73e8;
+            border-color: #1a73e8;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(26, 115, 232, 0.35);
+        }
+
+        .quick-btn.primary {
+            background: #1a73e8;
+            border-color: #1a73e8;
+            color: #fff;
+        }
+
+        .quick-btn.primary:hover {
+            background: #1557b0;
+            border-color: #1557b0;
+            color: #fff;
+        }
+
+        .quick-custom {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 6px;
+            padding-left: 10px;
+            border-left: 1px solid #e0e4e8;
+            font-size: 0.72rem;
+            color: #5f6368;
+            white-space: nowrap;
+        }
+
+        .quick-custom input[type="number"] {
+            width: 58px;
+            padding: 5px 6px;
+            border: 1px solid #d0d4d9;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            text-align: center;
+            color: #1a1a2e;
+            background: #fff;
+            outline: none;
+        }
+
+        .quick-custom input[type="number"]:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
 
         .circle-item .edit-btn {
             position: absolute;
@@ -658,6 +841,48 @@
             <span class="stat"><i class="fas fa-play"></i> FPS: <strong class="highlight-red" id="fpsDisplay">10</strong></span>
         </div>
 
+        <div class="select-bar">
+            <label for="selectInput"><i class="fas fa-object-group"></i> Выделить кадры:</label>
+            <input type="text" id="selectInput" autocomplete="off" spellcheck="false"
+                   placeholder="напр. 1 3 5  ·  1-6  ·  через 4  ·  /4  ·  3/4  ·  4-240/4  ·  123456" />
+            <button class="btn btn-secondary" id="selectApplyBtn" type="button" title="Выделить кадры по номерам (Enter)">
+                <i class="fas fa-check-square"></i> Выделить
+            </button>
+            <button class="btn btn-secondary" id="selectClearBtn" type="button" title="Снять выделение (Esc)">
+                <i class="fas fa-square"></i> Снять
+            </button>
+            <button class="btn btn-danger" id="deleteSelectedBtn" type="button" disabled title="Удалить все выделенные кадры (Delete)">
+                <i class="fas fa-trash-alt"></i> Удалить выбранные (<span id="selectedCount">0</span>)
+            </button>
+            <div class="select-quick" id="selectQuick">
+                <span class="quick-label"><i class="fas fa-bolt"></i> Быстрый выбор:</span>
+                <button type="button" class="quick-btn" data-quick="step" data-every="1" title="Выделить все кадры (повторный клик — снять)">Все</button>
+                <button type="button" class="quick-btn" data-quick="step" data-every="2" title="Кадры 1, 3, 5, 7… (повторный клик — снять)">Через 2</button>
+                <button type="button" class="quick-btn" data-quick="step" data-every="3" title="Кадры 1, 4, 7, 10… (повторный клик — снять)">Через 3</button>
+                <button type="button" class="quick-btn" data-quick="step" data-every="4" title="Кадры 1, 5, 9, 13… (повторный клик — снять)">Через 4</button>
+                <button type="button" class="quick-btn" data-quick="step" data-every="5" title="Кадры 1, 6, 11, 16… (повторный клик — снять)">Через 5</button>
+                <button type="button" class="quick-btn" data-quick="step" data-every="6" title="Кадры 1, 7, 13, 19… (повторный клик — снять)">Через 6</button>
+                <button type="button" class="quick-btn" data-quick="odd" title="Нечётные кадры: 1, 3, 5… (повторный клик — снять)">Нечётные</button>
+                <button type="button" class="quick-btn" data-quick="even" title="Чётные кадры: 2, 4, 6… (повторный клик — снять)">Чётные</button>
+                <span class="quick-custom" title="Свой шаг: начиная с кадра «с №», брать каждый N-й">
+                    <span>с №</span>
+                    <input type="number" id="stepStart" min="1" max="240" value="1" />
+                    <span>через</span>
+                    <input type="number" id="stepEvery" min="1" max="240" value="4" />
+                    <button type="button" class="quick-btn primary" id="stepCustomBtn">Выделить</button>
+                </span>
+            </div>
+            <div class="select-hint" id="selectHint">
+                <b>Кнопками:</b> «Через 4» → 1, 5, 9, 13…; «с № 4 через 4» → 4, 8, 12…; «Через 2» → 1, 3, 5…; повторный клик по активной кнопке снимает выделение.<br>
+                <b>Вручную (по желанию):</b> <b>1 3 5</b> — кадры 1, 3, 5 · <b>1 4</b> — кадры 1 и 4 · <b>123456</b> — 1, 2, 3, 4, 5, 6 · <b>1-6</b> — диапазон · <b>10</b> — десятый кадр ·
+                <b>чет</b> / <b>нечет</b> — чётные / нечётные.<br>
+                <b>Через N / каждые N / шаг N / «/N»</b> — все кадры с шагом N от 1-го: <b>через 4</b> или <b>/4</b> → 1, 5, 9, 13… · <b>через 5</b> → 1, 6, 11, 16…
+                <b>3/4</b> → с 3-го через 4 (3, 7, 11…) · <b>4/4</b> → 4, 8, 12… · <b>4-240/4</b> → с 4-го по 240-й через 4.<br>
+                Клик по кадру тоже выделяет. Красный крестик слева сверху удаляет кадр сразу.<br>
+                <b>Предпросмотр, «Скачать» и «Копировать»:</b> пока есть выделение, берутся только выделенные кадры по порядку (ширина/вес спрайта тоже считаются по ним). «Снять» / Esc — снова все кадры.
+            </div>
+        </div>
+
         <div class="circle-grid" id="circleGrid"></div>
 
         <div class="preview-section">
@@ -675,7 +900,7 @@
                         <input type="color" id="customBgColor" value="#1a1a2e" title="Свой цвет" />
                     </div>
                     <span id="previewInfo">
-                        <i class="fas fa-plus-circle" style="color:#1a73e8;"></i> 2–100 кадров
+                        <i class="fas fa-plus-circle" style="color:#1a73e8;"></i> 2–240 кадров
                     </span>
                 </div>
             </div>
@@ -777,6 +1002,20 @@
             const editFileInput = document.getElementById('editFileInput');
             const customBgColor = document.getElementById('customBgColor');
 
+            // ---- Selection DOM ----
+            const selectInput = document.getElementById('selectInput');
+            const selectApplyBtn = document.getElementById('selectApplyBtn');
+            const selectClearBtn = document.getElementById('selectClearBtn');
+            const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+            const selectedCountEl = document.getElementById('selectedCount');
+            const selectHint = document.getElementById('selectHint');
+            const selectHintDefault = selectHint ? selectHint.innerHTML : '';
+            const selectQuick = document.getElementById('selectQuick');
+            const quickBtns = Array.from(document.querySelectorAll('#selectQuick .quick-btn'));
+            const stepStartInput = document.getElementById('stepStart');
+            const stepEveryInput = document.getElementById('stepEvery');
+            const stepCustomBtn = document.getElementById('stepCustomBtn');
+
             // ---- Speed control DOM ----
             const fpsRange = document.getElementById('fpsRange');
             const fpsValue = document.getElementById('fpsValue');
@@ -787,7 +1026,7 @@
             const resetSpeedBtn = document.getElementById('resetSpeedBtn');
             const fpsDisplay = document.getElementById('fpsDisplay');
 
-            const MAX_FRAMES = 100;
+            const MAX_FRAMES = 240;
             const MIN_FRAMES = 2;
             const FRAME_HEIGHT = 400;
             const MIN_MS = 16;      // браузерный минимум setTimeout ~16ms
@@ -799,6 +1038,9 @@
             let currentFrameIndex = 0;
             let editIndex = -1;
             let dragIndex = null;
+            let selected = new Set();      // индексы выделенных кадров (0-based)
+            let dragEndedAt = 0;           // чтобы клик после drag&drop не менял выделение
+            let activeQuick = null;        // ключ активной кнопки быстрого выбора (для подсветки/повторного клика)
 
             // ---- SPEED STATE ----
             // Храним "каноничное" значение: ms на кадр.
@@ -838,8 +1080,17 @@
                 return Math.max(MIN_MS, Math.min(MAX_MS, Math.round(1000 / fps)));
             }
 
+            // Индексы кадров для предпросмотра: если есть выделение — только выделенные
+            // (в порядке номеров), иначе все кадры по порядку.
+            function getPlaybackIndices() {
+                if (selected.size === 0) return frames.map((_, i) => i);
+                return Array.from(selected)
+                    .filter(i => i >= 0 && i < frames.length)
+                    .sort((a, b) => a - b);
+            }
+
             function currentCycleMs() {
-                return animMsPerFrame * Math.max(1, frames.length);
+                return animMsPerFrame * Math.max(1, getPlaybackIndices().length);
             }
 
             function updateSpeedUI() {
@@ -879,7 +1130,7 @@
                 } else if (currentSpeedMode === 'ms') {
                     animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
                 } else if (currentSpeedMode === 'cycle') {
-                    const count = Math.max(1, frames.length);
+                    const count = Math.max(1, getPlaybackIndices().length);
                     animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v / count)));
                 }
                 updateSpeedUI();
@@ -912,13 +1163,268 @@
                 });
             }
 
+            // ---- SELECTION HELPERS ----
+            function setSelectHint(text, warn) {
+                if (!selectHint) return;
+                if (!text) {
+                    selectHint.innerHTML = selectHintDefault;
+                    selectHint.classList.remove('warn');
+                    return;
+                }
+                selectHint.textContent = text;
+                selectHint.classList.toggle('warn', !!warn);
+            }
+
+            // Разбор строки выделения: "1 3 5", "1 4", "123456", "1-6", "1-10/2", "10", "чет", "нечет".
+            // Возвращает Set() с 0-based индексами кадров.
+            function parseFrameSelection(input, count) {
+                const out = new Set();
+                const add = (n) => {
+                    n = Math.round(Number(n));
+                    if (n >= 1 && n <= count) out.add(n - 1);
+                };
+                const s = String(input || '')
+                    .toLowerCase()
+                    .replace(/[;,+]+/g, ' ')
+                    .replace(/[–—−]/g, '-')
+                    .replace(/\.\./g, '-')
+                    .trim();
+                if (!s) return out;
+
+                const tokens = s.split(/\s+/).filter(Boolean);
+                const addStep = (start, step) => {
+                    start = Math.max(1, parseInt(start, 10) || 1);
+                    step = Math.max(1, parseInt(step, 10) || 1);
+                    for (let i = start; i <= count; i += step) add(i);
+                };
+                for (let ti = 0; ti < tokens.length; ti++) {
+                    const tok = tokens[ti];
+                    // "через 4" / "каждые 4" / "каждый 4" / "шаг 4" / "step 4" — все кадры от 1-го с шагом N
+                    if (tok === 'через' || tok === 'каждые' || tok === 'каждый' || tok === 'шаг' || tok === 'step') {
+                        const nx = tokens[ti + 1];
+                        if (nx && /^\d+$/.test(nx)) {
+                            addStep(1, parseInt(nx, 10));
+                            ti++;
+                            continue;
+                        }
+                        // просто "через" без числа — как раньше: через один (нечётные)
+                        if (tok === 'через') { addStep(1, 2); continue; }
+                        continue;
+                    }
+                    if (tok === 'odd' || tok === 'нечет' || tok === 'нечёт') {
+                        addStep(1, 2);
+                        continue;
+                    }
+                    if (tok === 'even' || tok === 'чет' || tok === 'чёт') {
+                        addStep(2, 2);
+                        continue;
+                    }
+                    // "/4" — все кадры от 1-го с шагом 4 (1, 5, 9, 13…)
+                    let m = /^\/\s*(\d+)$/.exec(tok);
+                    if (m) {
+                        addStep(1, parseInt(m[1], 10));
+                        continue;
+                    }
+                    // диапазон с шагом: "1-6", "1-240/4", "1-10:2"
+                    m = /^(\d+)-(\d+)(?:[:\/](\d+))?$/.exec(tok);
+                    if (m) {
+                        let a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+                        const step = Math.max(1, parseInt(m[3] || '1', 10) || 1);
+                        if (a > b) { const t = a; a = b; b = t; }
+                        for (let i = a; i <= b; i += step) add(i);
+                        continue;
+                    }
+                    // "3/4" — начиная с 3-го кадра, через каждые 4 (3, 7, 11, 15…)
+                    m = /^(\d+)\/(\d+)$/.exec(tok);
+                    if (m) {
+                        addStep(parseInt(m[1], 10), parseInt(m[2], 10));
+                        continue;
+                    }
+                    // диапазон через двоеточие: "1:6"
+                    m = /^(\d+):(\d+)$/.exec(tok);
+                    if (m) {
+                        let a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+                        if (a > b) { const t = a; a = b; b = t; }
+                        for (let i = a; i <= b; i++) add(i);
+                        continue;
+                    }
+                    if (/^\d+$/.test(tok)) {
+                        // "123456" / "135" / "14" — это номера кадров по цифрам (1..9),
+                        // а "10", "20" — обычный номер кадра (есть ноль).
+                        if (tok.length > 1 && /^[1-9]+$/.test(tok)) {
+                            for (const ch of tok) add(parseInt(ch, 10));
+                        } else {
+                            add(parseInt(tok, 10));
+                        }
+                        continue;
+                    }
+                }
+                return out;
+            }
+
+            function updateSelectionUI() {
+                // убираем индексы, которых больше нет
+                for (const idx of Array.from(selected)) {
+                    if (idx < 0 || idx >= frames.length) selected.delete(idx);
+                }
+                grid.querySelectorAll('.circle-item').forEach(el => {
+                    const idx = Number(el.dataset.index);
+                    el.classList.toggle('selected', selected.has(idx));
+                });
+                if (selectedCountEl) selectedCountEl.textContent = String(selected.size);
+                if (deleteSelectedBtn) deleteSelectedBtn.disabled = selected.size === 0;
+                // Выделение меняет набор кадров для предпросмотра и экспорта
+                updateStats();
+                updateButtons();
+                // ...и перезапускаем анимацию
+                if (frames.length > 0) startAnimation();
+                if (cycleValue) cycleValue.textContent = currentCycleMs();
+            }
+
+            // ---- QUICK SELECT BUTTONS ("Через 4", "с № 4 через 4", и т.д.) ----
+            function quickKeyOf(btn) {
+                if (!btn || !btn.dataset) return '';
+                const t = btn.dataset.quick;
+                if (t === 'step') return 'step-' + (parseInt(btn.dataset.every, 10) || 1);
+                return t || '';
+            }
+
+            function setQuickActive(key) {
+                activeQuick = key || null;
+                quickBtns.forEach(b => b.classList.toggle('active', quickKeyOf(b) === key));
+                if (stepCustomBtn) stepCustomBtn.classList.toggle('active', typeof key === 'string' && key.indexOf('custom-') === 0);
+            }
+
+            function clearQuickActive() {
+                setQuickActive(null);
+            }
+
+            function describeSelected(parsed) {
+                const list = Array.from(parsed).sort((a, b) => a - b).map(i => i + 1);
+                const shown = list.length > 40 ? list.slice(0, 40).join(', ') + ' …' : list.join(', ');
+                return `Выбрано (${parsed.size}): ${shown}`;
+            }
+
+            // Общее применение быстрого выделения. Повторный клик по той же кнопке — снять.
+            function applyQuickSelection(key, expression, indices) {
+                if (activeQuick === key) {
+                    selected.clear();
+                    clearQuickActive();
+                    setSelectHint('');
+                    if (selectInput) selectInput.value = '';
+                    updateSelectionUI();
+                    return;
+                }
+                selected = new Set(indices);
+                setQuickActive(key);
+                if (selectInput) selectInput.value = expression;
+                updateSelectionUI();
+                setSelectHint(describeSelected(selected), false);
+            }
+
+            function onQuickButtonClick(btn) {
+                const count = frames.length;
+                if (count === 0) {
+                    setSelectHint('Сначала добавьте кадры.', true);
+                    return;
+                }
+                const type = btn.dataset.quick;
+                const indices = [];
+                let expression = '';
+                let key = '';
+                if (type === 'step') {
+                    const every = Math.max(1, parseInt(btn.dataset.every, 10) || 1);
+                    for (let i = 1; i <= count; i += every) indices.push(i - 1);
+                    expression = every === 1 ? 'все' : `через ${every}`;
+                    key = 'step-' + every;
+                } else if (type === 'odd') {
+                    for (let i = 1; i <= count; i += 2) indices.push(i - 1);
+                    expression = 'нечет';
+                    key = 'odd';
+                } else if (type === 'even') {
+                    for (let i = 2; i <= count; i += 2) indices.push(i - 1);
+                    expression = 'чет';
+                    key = 'even';
+                } else {
+                    return;
+                }
+                applyQuickSelection(key, expression, indices);
+            }
+
+            // Свой шаг из полей «с №» и «через»: например 4 и 4 → 4, 8, 12, 16…
+            function applyCustomStep() {
+                const count = frames.length;
+                if (count === 0) {
+                    setSelectHint('Сначала добавьте кадры.', true);
+                    return;
+                }
+                let start = parseInt(stepStartInput ? stepStartInput.value : '1', 10);
+                let every = parseInt(stepEveryInput ? stepEveryInput.value : '1', 10);
+                if (!(start >= 1)) start = 1;
+                if (!(every >= 1)) every = 1;
+                start = Math.min(start, count);
+                every = Math.min(every, count);
+                if (stepStartInput) stepStartInput.value = String(start);
+                if (stepEveryInput) stepEveryInput.value = String(every);
+                const indices = [];
+                for (let i = start; i <= count; i += every) indices.push(i - 1);
+                const expression = `${start}/${every}`;
+                applyQuickSelection('custom-' + start + '-' + every, expression, indices);
+            }
+
+            function toggleSelect(index, force) {
+                if (index < 0 || index >= frames.length) return;
+                const on = (force === undefined) ? !selected.has(index) : !!force;
+                clearQuickActive();
+                if (on) selected.add(index); else selected.delete(index);
+                updateSelectionUI();
+            }
+
+            function clearSelection() {
+                clearQuickActive();
+                selected.clear();
+                updateSelectionUI();
+            }
+
+            function applySelectionFromInput() {
+                const count = frames.length;
+                if (count === 0) {
+                    setSelectHint('Сначала добавьте кадры.', true);
+                    return;
+                }
+                const parsed = parseFrameSelection(selectInput.value, count);
+                clearQuickActive();
+                selected = parsed;
+                updateSelectionUI();
+                if (!parsed.size) {
+                    setSelectHint(`Ничего не выбрано. Введите номера кадров от 1 до ${count}, например: 1 3 5 или 1-6.`, true);
+                } else {
+                    setSelectHint(describeSelected(parsed), false);
+                }
+            }
+
+            function deleteSelected() {
+                const n = selected.size;
+                if (!n) return;
+                if (frames.length - n < MIN_FRAMES) {
+                    setSelectHint(`Нельзя удалить ${n} кадр(ов): должно остаться минимум ${MIN_FRAMES} кадра.`, true);
+                    return;
+                }
+                if (n > 1 && !confirm(`Удалить выбранные кадры (${n})?`)) return;
+                frames = frames.filter((_, i) => !selected.has(i));
+                clearQuickActive();
+                selected.clear();
+                setSelectHint('');
+                renderCircles();
+            }
+
             // ---- RENDER CIRCLES ----
             function renderCircles() {
                 grid.innerHTML = '';
 
                 frames.forEach((frame, index) => {
                     const div = document.createElement('div');
-                    div.className = 'circle-item';
+                    div.className = 'circle-item' + (selected.has(index) ? ' selected' : '');
                     div.draggable = true;
                     div.dataset.index = index;
 
@@ -933,10 +1439,29 @@
                     badge.textContent = `#${index + 1}`;
                     div.appendChild(badge);
 
-                    // Крестик удаления
+                    // Клик по кадру — выделить / снять выделение (для массового удаления)
+                    div.addEventListener('click', (e) => {
+                        if (Date.now() - dragEndedAt < 200) return;
+                        if (e.target && e.target.closest && e.target.closest('.remove-btn, .edit-btn')) return;
+                        toggleSelect(index);
+                    });
+
+                    // Галочка выделения (справа сверху)
+                    const check = document.createElement('span');
+                    check.className = 'select-check';
+                    check.textContent = '✓';
+                    check.title = 'Выделить кадр';
+                    check.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleSelect(index);
+                    });
+                    div.appendChild(check);
+
+                    // Крестик удаления — слева сверху, виден всегда
                     const removeBtn = document.createElement('button');
                     removeBtn.className = 'remove-btn';
-                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.type = 'button';
+                    removeBtn.textContent = '✕';
                     removeBtn.title = 'Удалить кадр';
                     removeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -947,6 +1472,7 @@
                     // Кнопка замены
                     const editBtn = document.createElement('button');
                     editBtn.className = 'edit-btn';
+                    editBtn.type = 'button';
                     editBtn.innerHTML = '<i class="fas fa-pen"></i>';
                     editBtn.title = 'Заменить фото';
                     editBtn.addEventListener('click', (e) => {
@@ -965,6 +1491,7 @@
                     });
 
                     div.addEventListener('dragend', () => {
+                        dragEndedAt = Date.now();
                         div.classList.remove('dragging');
                         document.querySelectorAll('.circle-item.drag-over').forEach(el => el.classList.remove('drag-over'));
                         dragIndex = null;
@@ -1001,7 +1528,7 @@
                 const addBtn = document.createElement('div');
                 addBtn.className = 'circle-add' + (frames.length >= MAX_FRAMES ? ' disabled' : '');
                 addBtn.innerHTML = `<i class="fas fa-plus"></i>`;
-                addBtn.title = frames.length >= MAX_FRAMES ? 'Достигнут максимум (100)' : 'Добавить кадр';
+                addBtn.title = frames.length >= MAX_FRAMES ? `Достигнут максимум (${MAX_FRAMES})` : 'Добавить кадр';
 
                 if (frames.length < MAX_FRAMES) {
                     addBtn.addEventListener('click', () => fileInput.click());
@@ -1013,6 +1540,7 @@
                 updateStats();
                 updateButtons();
                 updateSpeedUI();
+                updateSelectionUI();
                 startAnimation();
             }
 
@@ -1020,6 +1548,8 @@
                 if (from === to) return;
                 const [item] = frames.splice(from, 1);
                 frames.splice(to, 0, item);
+                clearQuickActive();
+                selected.clear();
                 renderCircles();
             }
 
@@ -1029,6 +1559,8 @@
                     return;
                 }
                 frames.splice(index, 1);
+                clearQuickActive();
+                selected.clear();
                 renderCircles();
             }
 
@@ -1041,6 +1573,9 @@
                 if (frames.length === 0) return;
                 if (!confirm('🗑️ Удалить все кадры?')) return;
                 frames = [];
+                clearQuickActive();
+                selected.clear();
+                setSelectHint('');
                 stopAnimation();
                 renderCircles();
                 previewImage.style.display = 'none';
@@ -1049,13 +1584,18 @@
             }
 
             function updateStats() {
-                const count = frames.length;
-                frameCountEl.textContent = count;
+                const totalFrames = frames.length;
+                frameCountEl.textContent = totalFrames;
 
-                if (count < MIN_FRAMES) {
+                // Размер/вес считаем по тому, что реально уйдёт в спрайт: выделенные кадры или все
+                const indices = getPlaybackIndices();
+                const count = indices.length;
+                const onlySelected = selected.size > 0;
+                const enough = onlySelected ? count >= 1 : count >= MIN_FRAMES;
+                if (!enough) {
                     widthDisplay.textContent = '—';
                     fileSizeEl.textContent = '—';
-                    previewInfo.innerHTML = '<i class="fas fa-plus-circle" style="color:#1a73e8;"></i> Добавьте 2–100 кадров';
+                    previewInfo.innerHTML = `<i class="fas fa-plus-circle" style="color:#1a73e8;"></i> Добавьте ${MIN_FRAMES}–${MAX_FRAMES} кадров`;
                     return;
                 }
 
@@ -1073,7 +1613,7 @@
                 }
 
                 previewInfo.innerHTML = `
-                    <i class="fas fa-images" style="color:#1a73e8;"></i> ${count} кадров ·
+                    <i class="fas fa-images" style="color:#1a73e8;"></i> ${count} кадров${onlySelected ? ` (выбрано из ${totalFrames})` : ''} ·
                     <i class="fas fa-arrows-alt-h" style="color:#34a853;"></i> ${totalWidth}×${FRAME_HEIGHT}
                 `;
 
@@ -1082,7 +1622,12 @@
             }
 
             function updateButtons() {
-                const hasFrames = frames.length >= MIN_FRAMES && frames.length <= MAX_FRAMES;
+                const count = getPlaybackIndices().length;
+                // При выделении экспортируем/копируем только выделенные (можно даже 1 кадр);
+                // без выделения — как раньше, нужно MIN_FRAMES..MAX_FRAMES кадров.
+                const hasFrames = selected.size > 0
+                    ? (count >= 1 && frames.length <= MAX_FRAMES)
+                    : (frames.length >= MIN_FRAMES && frames.length <= MAX_FRAMES);
                 exportBtn.disabled = !hasFrames;
                 copyBtn.disabled = !hasFrames;
             }
@@ -1091,8 +1636,9 @@
             function startAnimation() {
                 stopAnimation();
 
-                const count = frames.length;
-                if (count < MIN_FRAMES || count > MAX_FRAMES) {
+                const playback = getPlaybackIndices();   // выделение → только выбранные кадры
+                const count = playback.length;
+                if (count < 1 || frames.length > MAX_FRAMES) {
                     previewImage.style.display = 'none';
                     placeholder.style.display = 'flex';
                     previewOverlay.style.display = 'none';
@@ -1104,6 +1650,7 @@
                 previewOverlay.style.display = 'flex';
 
                 currentFrameIndex = 0;
+                const onlySelected = selected.size > 0;
 
                 function animateFrame() {
                     if (animPaused) {
@@ -1111,11 +1658,17 @@
                         return;
                     }
 
-                    const frame = frames[currentFrameIndex];
+                    const origIndex = playback[currentFrameIndex];
+                    const frame = frames[origIndex];
                     if (frame) {
                         previewImage.src = frame.dataUrl;
-                        frameIndicator.textContent = `${currentFrameIndex + 1} / ${count}`;
+                        frameIndicator.textContent = onlySelected
+                            ? `выбор ${currentFrameIndex + 1} / ${count} · кадр #${origIndex + 1}`
+                            : `${currentFrameIndex + 1} / ${count}`;
                     }
+
+                    // Один выбранный кадр — показываем статично, без таймера
+                    if (count < 2) return;
 
                     currentFrameIndex = (currentFrameIndex + 1) % count;
                     animTimer = setTimeout(animateFrame, animMsPerFrame);
@@ -1140,8 +1693,11 @@
 
             // ---- EXPORT ----
             function renderFullSprite() {
-                const count = frames.length;
-                if (count < MIN_FRAMES || count > MAX_FRAMES) return null;
+                // В спрайт идут только выделенные кадры (если выделение есть), иначе все
+                const indices = getPlaybackIndices();
+                const count = indices.length;
+                const enough = selected.size > 0 ? count >= 1 : count >= MIN_FRAMES;
+                if (!enough || frames.length > MAX_FRAMES) return null;
 
                 const size = FRAME_HEIGHT;
                 const totalWidth = count * size;
@@ -1154,7 +1710,9 @@
 
                 ctx.clearRect(0, 0, totalWidth, totalHeight);
 
-                frames.forEach((frame, index) => {
+                indices.forEach((origIndex, index) => {
+                    const frame = frames[origIndex];
+                    if (!frame) return;
                     const img = frame.img;
                     const x = index * size;
                     const centerX = x + size / 2;
@@ -1189,7 +1747,8 @@
                 canvas.toBlob((blob) => {
                     if (blob) {
                         const link = document.createElement('a');
-                        link.download = `sprite_${frames.length}frames_${animMsPerFrame}ms.png`;
+                        const outCount = getPlaybackIndices().length;
+                        link.download = `sprite_${outCount}frames_${animMsPerFrame}ms.png`;
                         link.href = URL.createObjectURL(blob);
                         link.click();
                         setTimeout(() => URL.revokeObjectURL(link.href), 5000);
@@ -1228,30 +1787,39 @@
                     return;
                 }
 
-                const loadPromises = validFiles.map((file) => {
-                    return new Promise((resolve) => {
-                        const reader = new FileReader();
-                        reader.onload = (e) => {
-                            const dataUrl = e.target.result;
-                            const img = new Image();
-                            img.onload = () => {
-                                frames.push({ img, dataUrl, file });
-                                resolve();
-                            };
-                            img.onerror = () => {
-                                const fallbackImg = new Image();
-                                fallbackImg.src = dataUrl;
-                                frames.push({ img: fallbackImg, dataUrl, file });
-                                resolve();
-                            };
-                            img.src = dataUrl;
+                // Порядок кадров: раньше каждый файл пушился в frames сразу по завершении
+                // своей загрузки (кто быстрее прочитался — тот и первый), из-за чего кадры
+                // перемешивались и анимация дёргалась. Теперь батч сортируется по имени
+                // (натурально: frame_2 раньше frame_10) и добавляется строго по порядку
+                // после того, как загрузились все файлы.
+                const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+                validFiles.sort((a, b) => collator.compare(a.name || '', b.name || ''));
+
+                const loadOne = (file) => new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const dataUrl = e.target.result;
+                        const img = new Image();
+                        img.onload = () => resolve({ img, dataUrl, file });
+                        img.onerror = () => {
+                            const fallbackImg = new Image();
+                            fallbackImg.src = dataUrl;
+                            resolve({ img: fallbackImg, dataUrl, file });
                         };
-                        reader.onerror = () => resolve();
-                        reader.readAsDataURL(file);
-                    });
+                        img.src = dataUrl;
+                    };
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
                 });
 
-                Promise.all(loadPromises).then(() => {
+                // Promise.all сохраняет порядок входного массива независимо от скорости загрузки
+                Promise.all(validFiles.map(loadOne)).then((loaded) => {
+                    loaded.forEach((item) => {
+                        if (item) frames.push(item);
+                    });
+                    // после добавления новой пачки выделение сбрасываем (номера кадров изменились)
+                    clearQuickActive();
+                    selected.clear();
                     renderCircles();
                 });
             }
@@ -1297,6 +1865,38 @@
             copyBtn.addEventListener('click', copyToClipboard);
             toggleAnimBtn.addEventListener('click', toggleAnimation);
 
+            // Quick selection buttons ("Через 4", "Нечётные", свой шаг)
+            quickBtns.forEach(btn => {
+                if (btn === stepCustomBtn) return;
+                btn.addEventListener('click', () => onQuickButtonClick(btn));
+            });
+            if (stepCustomBtn) stepCustomBtn.addEventListener('click', applyCustomStep);
+            [stepStartInput, stepEveryInput].forEach(inp => {
+                if (!inp) return;
+                inp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); applyCustomStep(); }
+                });
+            });
+
+            // Selection by numbers
+            if (selectApplyBtn) selectApplyBtn.addEventListener('click', applySelectionFromInput);
+            if (selectClearBtn) selectClearBtn.addEventListener('click', () => {
+                clearSelection();
+                setSelectHint('');
+            });
+            if (deleteSelectedBtn) deleteSelectedBtn.addEventListener('click', deleteSelected);
+            if (selectInput) selectInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applySelectionFromInput();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    clearSelection();
+                    setSelectHint('');
+                    selectInput.blur();
+                }
+            });
+
             // Background presets
             document.querySelectorAll('.bg-preset').forEach(el => {
                 el.addEventListener('click', () => {
@@ -1332,6 +1932,17 @@
                     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
                     e.preventDefault();
                     toggleAnimation();
+                }
+                // Delete / Backspace — удалить выделенные кадры; Esc — снять выделение
+                const tag2 = (e.target && e.target.tagName) || '';
+                const typing = tag2 === 'INPUT' || tag2 === 'SELECT' || tag2 === 'TEXTAREA' || (e.target && e.target.isContentEditable);
+                if (!typing && selected.size > 0 && (e.key === 'Delete' || e.key === 'Backspace')) {
+                    e.preventDefault();
+                    deleteSelected();
+                }
+                if (e.key === 'Escape' && !typing && selected.size > 0) {
+                    clearSelection();
+                    setSelectHint('');
                 }
             });
 
