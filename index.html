@@ -520,6 +520,7 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
     background: red;
     border-radius: 12px;
     color: white;
+    z-index: 1;
 }
 
 .ban-banner-inner {
@@ -531,6 +532,8 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
 }
 
 .ban-banner-icon {
+    width: 30px;
+    height: 30px;
     font-size: 2em;
     color: #fff;
     flex-shrink: 0;
@@ -548,6 +551,22 @@ html.wgl-embed .footer, html.wgl-embed .layout-gutter, html.wgl-embed .add-yande
     font-size: 14px;
     color: #ffe0e0;
     line-height: 1.45;
+}
+
+.ban-banner-btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+    color: #d21919;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.ban-banner-btn:hover {
+    filter: brightness(0.94);
 }
 
 .canvas-stage {
@@ -9572,10 +9591,11 @@ html.reduce-motion .overlays *::after {
 <div id="onleaderboard"><i class="fa fa-bar-chart"></i></div>
   <div id="ban-banner" class="ban-banner inl-15" role="alert">
     <div class="ban-banner-inner">
-      <i class="fas fa-ban ban-banner-icon"></i>
+      <svg class="ban-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.85 0 3.54.63 4.9 1.68L5.68 16.9A7.96 7.96 0 0 1 4 12a8 8 0 0 1 8-8zm0 16c-1.85 0-3.54-.63-4.9-1.68L18.32 7.1A7.96 7.96 0 0 1 20 12a8 8 0 0 1-8 8z"/></svg>
       <div class="ban-banner-text">
-        <div class="ban-banner-title" data-en="Access blocked" data-tr="Erişim engellendi" data-zh="访问被阻止" data-ar="تم حظر الوصول" data-es="Acceso bloqueado" data-pl="Dostęp zablokowany" data-de="Zugang gesperrt" data-uk="Доступ заблоковано">Доступ заблокирован</div>
+        <div class="ban-banner-title" id="ban-banner-title" data-en="Access blocked" data-tr="Erişim engellendi" data-zh="访问被阻止" data-ar="تم حظر الوصول" data-es="Acceso bloqueado" data-pl="Dostęp zablokowany" data-de="Zugang gesperrt" data-uk="Доступ заблоковано">Доступ заблокирован</div>
         <div id="ban-banner-message"></div>
+        <button type="button" id="ban-banner-reconnect" class="ban-banner-btn">Переподключиться</button>
       </div>
     </div>
   </div>
@@ -14175,13 +14195,22 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     if (m > 0) return `${m}м ${s}с`;
     return `${s}с`;
   }
-  function showBanBanner(remainingSec, reason) {
+  function showServerBanner(title, message, kind) {
     const banner = document.getElementById("ban-banner");
     if (!banner) return;
+    const titleEl = document.getElementById("ban-banner-title");
     const msgEl = document.getElementById("ban-banner-message");
-    const text = `Осталось: ${formatBanDuration(remainingSec)}` + (reason ? `\n${reason}` : "");
-    if (msgEl) msgEl.textContent = text;
+    const btnEl = document.getElementById("ban-banner-reconnect");
+    if (titleEl) titleEl.textContent = title || "Соединение закрыто";
+    if (msgEl) msgEl.textContent = message || "";
+    if (btnEl) btnEl.style.display = kind === "ban" ? "none" : "";
     banner.style.display = "block";
+  }
+  function showBanBanner(remainingSec) {
+    showServerBanner("Доступ заблокирован", `Осталось: ${formatBanDuration(remainingSec)}`, "ban");
+  }
+  function showDisconnectedBanner() {
+    showServerBanner("Соединение закрыто", "Сервер перезагрузился.");
   }
   function hideBanBanner() {
     const banner = document.getElementById("ban-banner");
@@ -14202,18 +14231,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     function scheduleSpectReconnect() {
       clearSpectReconnectTimer();
       if (!isSpectMode() || !S.ma) return;
-      const tryReconnect = () => {
-        if (!S.ma || !isSpectMode()) {
-          clearSpectReconnectTimer();
-          return;
-        }
-        if (isWsConnected() || S.connectInProgress || S.ws && S.ws.readyState === WebSocket.CONNECTING) {
-          return;
-        }
-        showConnecting();
-      };
-      tryReconnect();
-      S.spectReconnectTimer = setInterval(tryReconnect, S.SPECT_RECONNECT_INTERVAL_MS);
+      showDisconnectedBanner();
     }
     function isWsConnected() {
       return !!(S.ws && S.ws.readyState === WebSocket.OPEN);
@@ -14237,15 +14255,11 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       }, S.HIDDEN_TAB_DISCONNECT_MS);
     }
     function scheduleAutoReconnect(delay) {
-      if (S.reconnectTimer) return;
-      S.reconnectTimer = setTimeout(() => {
+      if (S.reconnectTimer) {
+        clearTimeout(S.reconnectTimer);
         S.reconnectTimer = null;
-        if (!S.ma || document.hidden) {
-          S.reconnectWhenVisible = true;
-          return;
-        }
-        reconnectToServer();
-      }, delay == null ? 1500 : delay);
+      }
+      showDisconnectedBanner();
     }
     function reconnectToServer() {
       hideBanBanner();
@@ -14395,24 +14409,17 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     function onWsClose() {
       S.gameHandshakeDone = false;
       clearJoinChatTimer();
+      clearSpectReconnectTimer();
       if (S.wsPingInterval) {
         clearInterval(S.wsPingInterval);
         S.wsPingInterval = null;
       }
       if (S.connectInProgress) return;
       if (!S.ma) return;
-      if (isSpectMode()) {
-        S.wsClosedByHiddenTab = false;
-        scheduleSpectReconnect();
-        return;
-      }
-      if (S.wsClosedByHiddenTab) {
-        S.wsClosedByHiddenTab = false;
-        // Вкладка была скрыта >60 с — переподключимся, как только она снова станет активной.
-        S.reconnectWhenVisible = true;
-        return;
-      }
-      scheduleAutoReconnect();
+      S.ws = null;
+      S.wsClosedByHiddenTab = false;
+      S.reconnectWhenVisible = false;
+      showDisconnectedBanner();
     }
     function bindVisibilityHandlers() {
       document.addEventListener("visibilitychange", () => {
@@ -14426,6 +14433,10 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           }
         }
       });
+    }
+    const banReconnectBtn = document.getElementById("ban-banner-reconnect");
+    if (banReconnectBtn) {
+      banReconnectBtn.addEventListener("click", () => reconnectToServer());
     }
     return {
       isSpectMode,
@@ -15493,8 +15504,37 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         {
           const banRemaining = msg.getUint32(offset, true);
           offset += 4;
-          const banReason = getString();
-          showBanBanner(banRemaining, banReason);
+          showBanBanner(banRemaining);
+          S.connectInProgress = false;
+          S.gameHandshakeDone = false;
+          if (S.joinChatTimer) {
+            clearTimeout(S.joinChatTimer);
+            S.joinChatTimer = null;
+          }
+          if (S.wsPingInterval) {
+            clearInterval(S.wsPingInterval);
+            S.wsPingInterval = null;
+          }
+          if (S.ws) {
+            safeCloseSocket(S.ws);
+            S.ws = null;
+          }
+          break;
+        }
+
+       case ServerOpcode.TOO_MANY_CONNECTIONS:
+       case ServerOpcode.NO_SLOTS:
+        {
+          let title = "Лимит подключений";
+          let message = "Сервер отклонил подключение.";
+          if (messageType === ServerOpcode.TOO_MANY_CONNECTIONS) {
+            title = "Превышен лимит подключений";
+            message = "Превышено количество подключений с вашего IP.";
+          } else if (messageType === ServerOpcode.NO_SLOTS) {
+            title = "Сервер заполнен";
+            message = "Слоты заполнены.";
+          }
+          showServerBanner(title, message, "warn");
           S.connectInProgress = false;
           S.gameHandshakeDone = false;
           if (S.joinChatTimer) {
@@ -23742,6 +23782,8 @@ window.BinaryReader = BinaryReader;
     FFA_LB: 49,
     BORDERS: 64,
     BAN: 91,
+    TOO_MANY_CONNECTIONS: 92,
+    NO_SLOTS: 93,
     CHAT: 99,
     XP: 114,
     ADMIN_PANEL: 169,
