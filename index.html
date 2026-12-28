@@ -48,11 +48,11 @@
 }
 
 .chatX_msg[class*="𝕸𝖔𝖓𝖗𝖔"], .Lednick[class*="𝕸𝖔𝖓𝖗𝖔"] {
-    background: linear-gradient(rgb(0 0 0 / 33%), rgb(0 0 0 / 50%)), url(./photo/monro.png) !important;
+    background: linear-gradient(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%)), url(./photo/monro.png) !important;
     background-size: cover !important;
     color: #ffffff !important;
     font-weight: lighter;
-    background-position: center 80% !important;
+    background-position: center 30% !important;
 }
 	
 
@@ -12440,6 +12440,36 @@ async function preloadStaticLists(force = false) {
   var DOM_STRIP_SELECTOR = "#skinss,#prevSkin,#nextSkin,.skinswraper,.skkinn img,.rating-home .avatar,.rating-row .avatar,.skins-gallery-card img,.nick-card img.skin,img.chatX_avatar,img.account-level-avatar,.chatX_top_avatar img,.avatarXcontainer img";
   var domStripRaf = 0;
   var lastDomStripTick = 0;
+  // Общие часы анимации скинов: идут только пока вкладка видима.
+  // Когда вкладку скрывают, часы "замирают", а при возврате продолжают
+  // с того же места — скин не перескакивает на кадр вперёд.
+  var skinAnimClock = {
+    hiddenTotal: 0,
+    hiddenSince: document.hidden ? Date.now() : 0
+  };
+  function skinAnimNow() {
+    var now = Date.now();
+    var hidden = skinAnimClock.hiddenTotal;
+    if (skinAnimClock.hiddenSince) hidden += now - skinAnimClock.hiddenSince;
+    return now - hidden;
+  }
+  function setSkinAnimHidden(hidden) {
+    var now = Date.now();
+    if (hidden) {
+      if (!skinAnimClock.hiddenSince) skinAnimClock.hiddenSince = now;
+      return;
+    }
+    if (skinAnimClock.hiddenSince) {
+      skinAnimClock.hiddenTotal += now - skinAnimClock.hiddenSince;
+      skinAnimClock.hiddenSince = 0;
+    }
+  }
+  document.addEventListener("visibilitychange", function() {
+    setSkinAnimHidden(document.hidden);
+  });
+  window.addEventListener("pageshow", function() {
+    setSkinAnimHidden(document.hidden);
+  });
   function getSkinStripInfo(img) {
     if (!img) return { isStrip: false, frames: 1, fw: 0, fh: 0 };
     var fw = img.naturalWidth || img.width || 0;
@@ -12451,7 +12481,7 @@ async function preloadStaticLists(force = false) {
   function getSkinStripFrameIndex(frames, now, frameMs) {
     if (!frames || frames <= 1) return 0;
     var ms = frameMs > 0 ? frameMs : SKIN_STRIP_MS;
-    return Math.floor((now != null ? now : Date.now()) / ms) % frames;
+    return Math.floor((now != null ? now : skinAnimNow()) / ms) % frames;
   }
   function getSkinStripSourceRect(img, now, frameMs) {
     var info = getSkinStripInfo(img);
@@ -12716,7 +12746,7 @@ async function preloadStaticLists(force = false) {
     domStripRaf = 0;
     if (domStripPaused || document.hidden) return;
     domStripRaf = requestAnimationFrame(domStripLoop);
-    var now = Date.now();
+    var now = skinAnimNow();
     if (now - lastDomStripTick < minSkinStripTick()) return;
     lastDomStripTick = now;
     var nodes = document.querySelectorAll(DOM_STRIP_SELECTOR);
@@ -13302,8 +13332,10 @@ async function preloadStaticLists(force = false) {
     };
     onReady(() => initGridThemeSettings());
     requestAnimationFrame(() => initMiniMapLayout());
+    bindSceneVisibility();
     return {
       redrawGameScene,
+      startGameSceneLoop,
       drawGameScene,
       drawGrid,
       drawGradientGrid,
@@ -13392,14 +13424,58 @@ async function preloadStaticLists(force = false) {
     }
     if (perfEnabled) perfStats.qtreeMs = performance.now() - t0;
   }
+  var sceneRafId = 0;
+  var sceneLoopStarted = false;
+  var sceneVisibilityBound = false;
+  function sceneWindow() {
+    return (deps && deps.S && deps.S.wHandle) || window;
+  }
+  function requestSceneFrame() {
+    if (sceneRafId || document.hidden) return;
+    sceneLoopStarted = true;
+    var w = sceneWindow();
+    sceneRafId = (w.requestAnimationFrame || window.requestAnimationFrame).call(w, redrawGameScene);
+  }
+  function cancelSceneFrame() {
+    if (!sceneRafId) return;
+    var w = sceneWindow();
+    var cancel = w.cancelAnimationFrame || window.cancelAnimationFrame;
+    if (cancel) cancel.call(w, sceneRafId);
+    sceneRafId = 0;
+  }
+  function pauseGameSceneLoop() {
+    cancelSceneFrame();
+    if (deps && deps.S) deps.S.lastTime = 0;
+  }
+  function resumeGameSceneLoop() {
+    if (document.hidden || !sceneLoopStarted) return;
+    if (deps && deps.S) deps.S.lastTime = 0;
+    requestSceneFrame();
+  }
+  function bindSceneVisibility() {
+    if (sceneVisibilityBound) return;
+    sceneVisibilityBound = true;
+    document.addEventListener("visibilitychange", function() {
+      if (document.hidden) pauseGameSceneLoop();
+      else resumeGameSceneLoop();
+    });
+    window.addEventListener("pageshow", resumeGameSceneLoop);
+  }
+  function startGameSceneLoop() {
+    sceneLoopStarted = true;
+    if (document.hidden) return;
+    if (deps && deps.S) deps.S.lastTime = 0;
+    requestSceneFrame();
+  }
   function redrawGameScene(now) {
+    sceneRafId = 0;
     const S = deps.S;
     if (!S) return;
     if (document.hidden) {
       S.lastTime = 0;
-      (S.wHandle || window).requestAnimationFrame(redrawGameScene);
       return;
     }
+    sceneLoopStarted = true;
     const delta = S.lastTime ? now - S.lastTime : 16.7;
     S.lastTime = now;
     S.fps = Math.round(1e3 / delta);
@@ -13412,7 +13488,7 @@ async function preloadStaticLists(force = false) {
     const tMini = perfEnabled ? performance.now() : 0;
     updateMiniMapPosition();
     if (perfEnabled) perfStats.miniMapMs = performance.now() - tMini;
-    (S.wHandle || window).requestAnimationFrame(redrawGameScene);
+    requestSceneFrame();
   }
   function drawGameScene() {
     const S = deps.S;
@@ -17714,7 +17790,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     wHandle.onresize = () => canvasResize(S);
     canvasResize(S);
-    wHandle.requestAnimationFrame(hooks.redrawGameScene);
+    if (typeof hooks.startGameScene === "function") hooks.startGameScene();
+    else wHandle.requestAnimationFrame(hooks.redrawGameScene);
     setInterval(hooks.sendMouseMove, 50);
     showOverlays();
     if (hooks.updateStats) setInterval(hooks.updateStats, 100);
@@ -21557,6 +21634,7 @@ onReady(() => {
         fixDead: () => fixDead(S),
         coord: () => wHandle.coord(),
         redrawGameScene: sceneApi.redrawGameScene,
+        startGameScene: sceneApi.startGameSceneLoop,
         updateStats: () => {
           updateStats(S);
           statsApi.updateStats();
