@@ -46,6 +46,14 @@
     font-weight: lighter;
     background-position: center 80% !important;
 }
+
+.chatX_msg[class*="𝕸𝖔𝖓𝖗𝖔"], .Lednick[class*="𝕸𝖔𝖓𝖗𝖔"] {
+    background: linear-gradient(rgb(0 0 0 / 33%), rgb(0 0 0 / 50%)), url(./photo/monro.png) !important;
+    background-size: cover !important;
+    color: #ffffff !important;
+    font-weight: lighter;
+    background-position: center 80% !important;
+}
 	
 
 .liquidator {
@@ -12400,7 +12408,7 @@ async function preloadStaticLists(force = false) {
     "whylampy":125,
 	"misunderstanding":67,
 	"fuck you":77,
-	"𝕸𝖔𝖓𝖗𝖔":67,
+	"𝕸𝖔𝖓𝖗𝖔":67
   };
   var skinNickFrameMs = new Map;
   Object.keys(SKIN_NICK_FRAMES).forEach(nick => {
@@ -12452,11 +12460,84 @@ async function preloadStaticLists(force = false) {
     var frame = getSkinStripFrameIndex(info.frames, now, frameMs);
     return { sx: frame * info.fh, sy: 0, sw: info.fh, sh: info.fh, frame: frame, frames: info.frames };
   }
+  var skinStripFrameCache = new Map();
+  var SKIN_STRIP_SPLIT_WIDTH = 4096;
+  function getSkinStripFrames(img, info) {
+    if (!img || !info || !info.isStrip) return null;
+    if (info.fw <= SKIN_STRIP_SPLIT_WIDTH || !info.fh) return null;
+    var key = img.currentSrc || img.src;
+    if (!key) return null;
+    var entry = skinStripFrameCache.get(key);
+    if (entry) return entry.ready ? entry : null;
+    if (!img.complete || !(img.naturalWidth || img.width)) return null;
+    entry = {
+      frames: info.frames,
+      fh: info.fh,
+      bitmaps: null,
+      ready: false,
+      failed: false
+    };
+    skinStripFrameCache.set(key, entry);
+    function sliceToCanvases() {
+      try {
+        var list = [];
+        for (var j = 0; j < info.frames; j++) {
+          var c = document.createElement("canvas");
+          c.width = info.fh;
+          c.height = info.fh;
+          var g = c.getContext("2d");
+          if (!g) throw new Error("no 2d ctx");
+          g.drawImage(img, j * info.fh, 0, info.fh, info.fh, 0, 0, info.fh, info.fh);
+          list.push(c);
+        }
+        return list;
+      } catch (e) {
+        return null;
+      }
+    }
+    var jobs = [];
+    for (var i = 0; i < info.frames; i++) {
+      var p;
+      try {
+        p = createImageBitmap(img, i * info.fh, 0, info.fh, info.fh);
+      } catch (e) {
+        p = Promise.reject(e);
+      }
+      jobs.push(p && typeof p.then === "function" ? p : Promise.reject(new Error("no bitmap")));
+    }
+    Promise.all(jobs).then(function(list) {
+      entry.bitmaps = list;
+      entry.ready = true;
+    }).catch(function() {
+      jobs.forEach(function(p) {
+        p.then(function(b) { if (b && b.close) b.close(); }, function() {});
+      });
+      var fallback = sliceToCanvases();
+      if (fallback && fallback.length === info.frames) {
+        entry.bitmaps = fallback;
+        entry.ready = true;
+      } else {
+        entry.failed = true;
+        entry.bitmaps = null;
+      }
+    });
+    return null;
+  }
   function drawSkinStripImage(ctx, img, dx, dy, dw, dh, now, frameMs) {
     if (!ctx || !img) return;
-    var r = getSkinStripSourceRect(img, now, frameMs);
-    if (r.sw <= 0 || r.sh <= 0) return;
-    ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, dx, dy, dw, dh);
+    var info = getSkinStripInfo(img);
+    if (!info.fw || !info.fh) return;
+    if (!info.isStrip) {
+      ctx.drawImage(img, dx, dy, dw, dh);
+      return;
+    }
+    var frame = getSkinStripFrameIndex(info.frames, now, frameMs);
+    var entry = getSkinStripFrames(img, info);
+    if (entry && entry.bitmaps && entry.bitmaps[frame]) {
+      ctx.drawImage(entry.bitmaps[frame], dx, dy, dw, dh);
+      return;
+    }
+    ctx.drawImage(img, frame * info.fh, 0, info.fh, info.fh, dx, dy, dw, dh);
   }
   function extractCssUrl(value) {
     if (!value || value === "none") return "";
@@ -12629,17 +12710,47 @@ async function preloadStaticLists(force = false) {
     if (el.tagName === "IMG") applyImgStrip(el, info.frames, frame);
     else applyBackgroundStrip(el, info.frames, frame);
   }
-  function startDomSkinStripAnimator() {
-    if (domStripRaf) return;
-    function loop() {
-      domStripRaf = requestAnimationFrame(loop);
-      var now = Date.now();
-      if (now - lastDomStripTick < minSkinStripTick()) return;
-      lastDomStripTick = now;
-      var nodes = document.querySelectorAll(DOM_STRIP_SELECTOR);
-      for (var i = 0; i < nodes.length; i++) updateDomSkinStrip(nodes[i], now);
+  var domStripPaused = false;
+  var domStripVisibilityBound = false;
+  function domStripLoop() {
+    domStripRaf = 0;
+    if (domStripPaused || document.hidden) return;
+    domStripRaf = requestAnimationFrame(domStripLoop);
+    var now = Date.now();
+    if (now - lastDomStripTick < minSkinStripTick()) return;
+    lastDomStripTick = now;
+    var nodes = document.querySelectorAll(DOM_STRIP_SELECTOR);
+    for (var i = 0; i < nodes.length; i++) updateDomSkinStrip(nodes[i], now);
+  }
+  function pauseDomSkinStripAnimator() {
+    domStripPaused = true;
+    if (domStripRaf) {
+      cancelAnimationFrame(domStripRaf);
+      domStripRaf = 0;
     }
-    domStripRaf = requestAnimationFrame(loop);
+  }
+  function resumeDomSkinStripAnimator() {
+    if (document.hidden) return;
+    domStripPaused = false;
+    if (!domStripRaf) {
+      lastDomStripTick = 0;
+      domStripRaf = requestAnimationFrame(domStripLoop);
+    }
+  }
+  function startDomSkinStripAnimator() {
+    if (!domStripVisibilityBound) {
+      domStripVisibilityBound = true;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pauseDomSkinStripAnimator();
+        else resumeDomSkinStripAnimator();
+      });
+      window.addEventListener("pageshow", resumeDomSkinStripAnimator);
+    }
+    if (document.hidden) {
+      domStripPaused = true;
+      return;
+    }
+    resumeDomSkinStripAnimator();
   }
 
   function setSkinAvatarFromUrl(img, url) {
@@ -12697,7 +12808,16 @@ async function preloadStaticLists(force = false) {
     setSkinAvatarStatic(img, getSkinImageUrl(skinId));
   }
   function getSkinImage(skinId) {
-    return loadImage(getSkinImageUrl(skinId));
+    var img = loadImage(getSkinImageUrl(skinId));
+    var warmStripFrames = function() {
+      try {
+        var info = getSkinStripInfo(img);
+        if (info.isStrip && info.fw > SKIN_STRIP_SPLIT_WIDTH) getSkinStripFrames(img, info);
+      } catch (e) {}
+    };
+    if (img.complete && img.naturalWidth) warmStripFrames();
+    else img.addEventListener("load", warmStripFrames, { once: true });
+    return img;
   }
 
   function isLimitGlowDisabledHost(host) {
@@ -13275,7 +13395,12 @@ async function preloadStaticLists(force = false) {
   function redrawGameScene(now) {
     const S = deps.S;
     if (!S) return;
-    const delta = now - S.lastTime;
+    if (document.hidden) {
+      S.lastTime = 0;
+      (S.wHandle || window).requestAnimationFrame(redrawGameScene);
+      return;
+    }
+    const delta = S.lastTime ? now - S.lastTime : 16.7;
     S.lastTime = now;
     S.fps = Math.round(1e3 / delta);
     if (now - S.fpsUpdateTime >= 1e3) {
@@ -19872,7 +19997,7 @@ function updateRegionOnlineTotals(totals) {
     return api;
   }
   var wintour = ["≈✯GΘ✯≈"];
-  var CHAT_BACKGROUNDS = ["bambule", "☼k☼","pulik","liquidator","ww","misunderstanding"];
+  var CHAT_BACKGROUNDS = ["bambule", "☼k☼","pulik","liquidator","ww","misunderstanding","𝕸𝖔𝖓𝖗𝖔"];
   var ADMINS = ["root"];
   var MODERATORS = ["gabriel","jeff","sky","котек","грязная мачеха","west side","rin","нико"];
   var YOUTUBERS = ["salruz", "morcov", "sealand"];
