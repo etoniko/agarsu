@@ -937,17 +937,31 @@
         .preview-circle { border: 0; box-shadow: none; }
         .preview-placeholder { gap: 4px; color: #818c99; font-size: 12px; }
         .preview-placeholder i { color: #b8bcc2; font-size: 28px; }
-        .preview-overlay { bottom: 8px; padding: 3px 9px; border-radius: 999px; font-size: 10px; }
+        .preview-overlay { position: relative; left: auto; bottom: auto; transform: none; display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin: 0 0 0 4px; padding: 2px 8px; border: 1px solid #e1e3e6; border-radius: 999px; background: #f7f8fa; color: #2c2d2e; font-size: 10px; font-weight: 600; backdrop-filter: none; }
         .preview-header #previewInfo { color: #818c99; font-size: 11px; }
 
         .frames-section { padding-bottom: 12px; }
-        .circle-grid { gap: 8px; padding: 2px 0 0; min-height: 62px; }
+        .circle-grid { gap: 8px; padding: 2px 0 0; min-height: 62px; align-items: flex-start; }
         .circle-item, .circle-add { width: 58px; height: 58px; border-width: 2px; box-shadow: none; }
+        .circle-item { position: relative; overflow: visible; transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s ease, opacity 0.15s ease; cursor: pointer; }
+        .circle-item img { border-radius: 50%; }
+        .circle-item:hover { z-index: 20; }
+        .circle-item::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 5; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.28)); opacity: 0.65; transition: opacity 0.15s ease; }
+        .circle-item:hover::after { opacity: 0.9; }
         .circle-item:hover { transform: translateY(-1px) scale(1.03); }
-        .circle-item .index-badge { padding: 0; font-size: 7px; }
-        .circle-item .remove-btn { top: 3px; left: 3px; width: 17px; height: 17px; border-width: 1px; font-size: 8px; }
-        .circle-item .select-check { top: 3px; right: 3px; width: 16px; height: 16px; border-width: 1px; font-size: 9px; }
-        .circle-item .edit-btn { width: 24px; height: 24px; font-size: 10px; }
+        .circle-item .index-badge { left: 0; right: 0; bottom: 2px; z-index: 6; padding: 0; font-size: 7px; background: transparent; }
+        .circle-item .remove-btn { position: absolute; top: 0; right: 0; left: auto; width: 14px; height: 14px; padding: 0; border: 0; border-radius: 4px; background: #d0d4d9; color: #5f6b7a; font-size: 0; line-height: 0; display: flex; align-items: center; justify-content: center; opacity: 1; box-shadow: none; z-index: 50; transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+        .circle-item .remove-btn svg { display: block; width: 9px; height: 9px; pointer-events: none; }
+        .circle-item .remove-btn:hover { background: #ffe3e3; color: #ff2d2d; transform: scale(1.08); opacity: 1; box-shadow: none; }
+        .circle-item .select-check { position: absolute; top: 0; left: 0; right: auto; width: 14px; height: 14px; border: 1.5px solid #9aa3af; border-radius: 4px; background: #d0d4d9; color: transparent; font-size: 8px; display: flex; align-items: center; justify-content: center; box-shadow: none; z-index: 50; opacity: 1; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+        .circle-item .select-check:hover { background: #f2f7ff; border-color: #7ab3ff; color: #0077ff; transform: scale(1.06); }
+        .circle-item:hover .select-check { background: #f2f7ff; border-color: #7ab3ff; color: #0077ff; }
+        .circle-item.selected .select-check { background: #0077ff; border-color: #0077ff; color: #ffffff; }
+        .circle-item .edit-btn { display: none !important; }
+        .circle-item.removing { opacity: 0 !important; transform: scale(0.55) !important; pointer-events: none; }
+        .circle-item.dragging { opacity: 0.35; border-style: dashed; border-color: #0077ff; background: #eef5ff; transform: scale(0.94); }
+        .circle-item.dragging::after { opacity: 0.15; }
+        .circle-item.dragging img { opacity: 0.2; }
         .circle-add { font-size: 20px; }
         .select-quick .quick-custom input { width: 48px; }
 
@@ -1038,7 +1052,6 @@
                         <span id="speedUnitLabel" class="unit">мс</span>
                     </div>
                     <div class="panel-actions">
-                        <button class="btn-vk small" id="copySkinAnimBtn" title="Скопировать строку для SKIN_ANIM_MS"><i class="fas fa-clipboard"></i> Скопировать код</button>
                         <button class="btn-vk small" id="resetSpeedBtn" title="Сбросить скорость к 100 мс"><i class="fas fa-undo"></i> Сброс</button>
                     </div>
                     <div class="muted-line">Длительность цикла: <strong id="cycleValue">0</strong> мс</div>
@@ -1091,7 +1104,12 @@
             <main class="main-col">
                 <section class="preview-section">
                     <div class="preview-header">
-                        <h3>Предпросмотр</h3>
+                        <h3>Предпросмотр
+                            <span class="preview-overlay" id="previewOverlay" style="display:none;">
+                                <span class="live-dot"></span>
+                                <span id="frameIndicator">1 / 1</span>
+                            </span>
+                        </h3>
                         <span id="previewInfo" class="muted"></span>
                     </div>
                     <div class="preview-container">
@@ -1103,10 +1121,6 @@
                                 <i class="fas fa-plus-circle"></i>
                                 <span>Добавьте кадры</span>
                             </div>
-                            <div class="preview-overlay" id="previewOverlay" style="display:none;">
-                                <span class="live-dot"></span>
-                                <span id="frameIndicator">1 / 1</span>
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -1114,7 +1128,6 @@
                 <section class="frames-section">
                     <div class="section-head">
                         <h3>Кадры</h3>
-                        <span class="muted">Перетащите файлы в окно или нажмите +</span>
                     </div>
                     <div class="circle-grid" id="circleGrid"></div>
                 </section>
@@ -1246,7 +1259,7 @@
             const frameSizeDisplay = document.getElementById('frameSizeDisplay');
 
             const MAX_FRAMES = 240;
-            const MIN_FRAMES = 2;
+            const MIN_FRAMES = 0;
             const DEFAULT_FRAME_WIDTH = 400;
             const DEFAULT_FRAME_HEIGHT = 400;
             const MIN_FRAME_SIZE = 16;
@@ -1347,7 +1360,7 @@
                 const v = Number(fpsRange.value) || MIN_MS;
                 animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
                 updateSpeedUI();
-                if (frames.length >= MIN_FRAMES && !animPaused) {
+                if (frames.length >= 1 && !animPaused) {
                     // Перезапуск, чтобы новый интервал применился сразу
                     startAnimation();
                 }
@@ -1356,7 +1369,7 @@
             function resetSpeed() {
                 animMsPerFrame = 100;
                 updateSpeedUI();
-                if (frames.length >= MIN_FRAMES && !animPaused) startAnimation();
+                if (frames.length >= 1 && !animPaused) startAnimation();
             }
 
             function applySpeedFromNumberInput() {
@@ -1368,7 +1381,7 @@
                 }
                 animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
                 updateSpeedUI();
-                if (frames.length >= MIN_FRAMES && !animPaused) startAnimation();
+                if (frames.length >= 1 && !animPaused) startAnimation();
             }
 
             function copySkinAnimString() {
@@ -1631,16 +1644,13 @@
             function deleteSelected() {
                 const n = selected.size;
                 if (!n) return;
-                if (frames.length - n < MIN_FRAMES) {
-                    setSelectHint(`Нельзя удалить ${n} кадр(ов): должно остаться минимум ${MIN_FRAMES} кадра.`, true);
-                    return;
-                }
                 const doDelete = () => {
+                    const prevRects = captureFrameRects();
                     frames = frames.filter((_, i) => !selected.has(i));
                     clearQuickActive();
                     selected.clear();
                     setSelectHint('');
-                    renderCircles();
+                    renderCircles(prevRects, true);
                 };
                 if (n > 1) {
                     confirmBanner(`Удалить выбранные кадры (${n})?`, 'Удалить', doDelete);
@@ -1649,9 +1659,102 @@
                 doDelete();
             }
 
+            // ---- FLIP анимация для кадров ----
+            function animateElementFromRect(el, oldRect, delayMs) {
+                if (!el || !oldRect) return;
+                el.style.animation = 'none';
+                el.style.transition = 'none';
+                el.style.transform = 'none';
+                const b = el.getBoundingClientRect();
+                const dx = oldRect.left - b.left;
+                const dy = oldRect.top - b.top;
+                if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+                el.style.transform = `translate(${dx}px, ${dy}px)`;
+                el.getBoundingClientRect();
+
+                const delay = Math.max(0, delayMs || 0);
+                let cleaned = false;
+                const cleanup = () => {
+                    if (cleaned) return;
+                    cleaned = true;
+                    el.style.transition = '';
+                    el.style.transform = '';
+                    el.style.animation = 'none';
+                    el.removeEventListener('transitionend', cleanup);
+                };
+                const start = () => {
+                    el.style.transition = 'transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                    el.style.transform = 'translate(0, 0)';
+                    el.addEventListener('transitionend', cleanup);
+                    setTimeout(cleanup, 320);
+                };
+                if (delay > 0) setTimeout(start, delay);
+                else start();
+            }
+
+            // ---- DRAG REORDER ANIMATION ----
+            function animateGridMutation(mutate) {
+                const items = Array.from(grid.querySelectorAll('.circle-item'));
+                const before = new Map(items.map(el => [el, el.getBoundingClientRect()]));
+                mutate();
+                const afterItems = Array.from(grid.querySelectorAll('.circle-item'));
+                afterItems.forEach(el => {
+                    const a = before.get(el);
+                    if (!a) return;
+                    const b = el.getBoundingClientRect();
+                    const dx = a.left - b.left;
+                    const dy = a.top - b.top;
+                    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+                    el.style.transition = 'none';
+                    el.style.transform = `translate(${dx}px, ${dy}px)`;
+                    el.getBoundingClientRect();
+                    el.style.transition = 'transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                    el.style.transform = '';
+                    let cleaned = false;
+                    const cleanup = () => {
+                        if (cleaned) return;
+                        cleaned = true;
+                        el.style.transition = '';
+                        el.style.transform = '';
+                        el.removeEventListener('transitionend', cleanup);
+                    };
+                    el.addEventListener('transitionend', cleanup);
+                    setTimeout(cleanup, 260);
+                });
+            }
+
+            function commitGridOrder() {
+                const items = Array.from(grid.querySelectorAll('.circle-item'));
+                const order = items
+                    .map(el => Number(el.dataset.index))
+                    .filter(n => Number.isInteger(n) && n >= 0 && n < frames.length);
+                if (order.length !== frames.length) {
+                    renderCircles();
+                    return;
+                }
+                const changed = order.some((v, i) => v !== i);
+                if (changed) {
+                    frames = order.map(i => frames[i]);
+                    clearQuickActive();
+                    selected.clear();
+                    setSelectHint('');
+                }
+                renderCircles();
+            }
+
+            function captureFrameRects() {
+                const map = new Map();
+                frames.forEach((frame, i) => {
+                    const el = grid.querySelector(`.circle-item[data-index="${i}"]`);
+                    if (el) map.set(frame, { rect: el.getBoundingClientRect(), index: i });
+                });
+                return map;
+            }
+
             // ---- RENDER CIRCLES ----
-            function renderCircles() {
+            function renderCircles(animateFrom, staggerFromRight) {
                 grid.innerHTML = '';
+                const created = [];
 
                 frames.forEach((frame, index) => {
                     const div = document.createElement('div');
@@ -1670,14 +1773,16 @@
                     badge.textContent = `#${index + 1}`;
                     div.appendChild(badge);
 
-                    // Клик по кадру — выделить / снять выделение (для массового удаления)
+                    // Клик по кадру — заменить кадр
+                    div.title = `Кадр ${index + 1}. Нажмите, чтобы заменить`;
                     div.addEventListener('click', (e) => {
                         if (Date.now() - dragEndedAt < 200) return;
-                        if (e.target && e.target.closest && e.target.closest('.remove-btn, .edit-btn')) return;
-                        toggleSelect(index);
+                        if (e.target && e.target.closest && e.target.closest('.remove-btn')) return;
+                        editIndex = index;
+                        editFileInput.click();
                     });
 
-                    // Галочка выделения (справа сверху)
+                    // Кнопка выделения — слева сверху
                     const check = document.createElement('span');
                     check.className = 'select-check';
                     check.textContent = '✓';
@@ -1688,11 +1793,11 @@
                     });
                     div.appendChild(check);
 
-                    // Крестик удаления — слева сверху, виден всегда
+                    // Крестик удаления — справа сверху
                     const removeBtn = document.createElement('button');
                     removeBtn.className = 'remove-btn';
                     removeBtn.type = 'button';
-                    removeBtn.textContent = '✕';
+                    removeBtn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
                     removeBtn.title = 'Удалить кадр';
                     removeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -1700,25 +1805,12 @@
                     });
                     div.appendChild(removeBtn);
 
-                    // Кнопка замены
-                    const editBtn = document.createElement('button');
-                    editBtn.className = 'edit-btn';
-                    editBtn.type = 'button';
-                    editBtn.innerHTML = '<i class="fas fa-pen"></i>';
-                    editBtn.title = 'Заменить фото';
-                    editBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        editIndex = index;
-                        editFileInput.click();
-                    });
-                    div.appendChild(editBtn);
-
-                    // Drag & drop
+                    // Drag & drop с живой перестановкой и анимацией
                     div.addEventListener('dragstart', (e) => {
                         dragIndex = index;
-                        div.classList.add('dragging');
                         e.dataTransfer.effectAllowed = 'move';
                         e.dataTransfer.setData('text/plain', String(index));
+                        setTimeout(() => div.classList.add('dragging'), 0);
                     });
 
                     div.addEventListener('dragend', () => {
@@ -1726,30 +1818,30 @@
                         div.classList.remove('dragging');
                         document.querySelectorAll('.circle-item.drag-over').forEach(el => el.classList.remove('drag-over'));
                         dragIndex = null;
+                        commitGridOrder();
                     });
 
                     div.addEventListener('dragover', (e) => {
                         e.preventDefault();
-                        if (dragIndex === null || dragIndex === index) return;
-                        document.querySelectorAll('.circle-item.drag-over').forEach(el => el.classList.remove('drag-over'));
-                        div.classList.add('drag-over');
-                    });
-
-                    div.addEventListener('dragleave', () => {
-                        div.classList.remove('drag-over');
+                        if (dragIndex === null) return;
+                        const dragEl = grid.querySelector('.circle-item.dragging');
+                        if (!dragEl || dragEl === div) return;
+                        const rect = div.getBoundingClientRect();
+                        const after = e.clientX > rect.left + rect.width / 2;
+                        const ref = after ? div.nextElementSibling : div;
+                        if (ref === dragEl || (ref && ref === dragEl.nextElementSibling)) return;
+                        animateGridMutation(() => {
+                            if (ref && ref.parentNode === grid) grid.insertBefore(dragEl, ref);
+                            else grid.appendChild(dragEl);
+                        });
                     });
 
                     div.addEventListener('drop', (e) => {
                         e.preventDefault();
-                        div.classList.remove('drag-over');
-                        const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
-                        if (!isNaN(fromIndex) && fromIndex !== index) {
-                            reorderFrames(fromIndex, index);
-                        }
-                        dragIndex = null;
                     });
 
                     grid.appendChild(div);
+                    created.push({ el: div, frame });
                 });
 
                 // Кнопка добавления
@@ -1765,8 +1857,33 @@
                     addBtn.addEventListener('click', () => fileInput.click());
                 }
 
+                wrapper.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (dragIndex === null) return;
+                    const dragEl = grid.querySelector('.circle-item.dragging');
+                    if (!dragEl) return;
+                    if (dragEl.nextElementSibling === wrapper) return;
+                    animateGridMutation(() => grid.insertBefore(dragEl, wrapper));
+                });
+                wrapper.addEventListener('drop', (e) => e.preventDefault());
+
                 wrapper.appendChild(addBtn);
                 grid.appendChild(wrapper);
+
+                if (animateFrom && animateFrom.size) {
+                    let maxOldIndex = 0;
+                    animateFrom.forEach(v => {
+                        if (v && typeof v.index === 'number' && v.index > maxOldIndex) maxOldIndex = v.index;
+                    });
+                    const stepDelay = Math.min(14, maxOldIndex > 0 ? 380 / maxOldIndex : 0);
+                    created.forEach(({ el, frame }) => {
+                        const old = animateFrom.get(frame);
+                        if (!old || !old.rect) return;
+                        // Волна сверху вниз (по порядку кадров)
+                        const delay = staggerFromRight ? old.index * stepDelay : 0;
+                        animateElementFromRect(el, old.rect, delay);
+                    });
+                }
 
                 updateStats();
                 updateButtons();
@@ -1785,14 +1902,12 @@
             }
 
             function removeFrame(index) {
-                if (frames.length <= MIN_FRAMES) {
-                    showBanner(`Минимум ${MIN_FRAMES} кадра для склейки.`, { type: 'warn' });
-                    return;
-                }
+                if (index < 0 || index >= frames.length) return;
+                const prevRects = captureFrameRects();
                 frames.splice(index, 1);
                 clearQuickActive();
                 selected.clear();
-                renderCircles();
+                renderCircles(prevRects, true);
             }
 
             function replaceFrame(index, dataUrl, img) {
@@ -1805,16 +1920,29 @@
             function clearAll() {
                 if (frames.length === 0) return;
                 confirmBanner('Удалить все кадры?', 'Удалить', () => {
-                    frames = [];
-                    frameSizeTouched = false;
-                    clearQuickActive();
-                    selected.clear();
-                    setSelectHint('');
-                    stopAnimation();
-                    renderCircles();
-                    previewImage.style.display = 'none';
-                    placeholder.style.display = 'flex';
-                    previewOverlay.style.display = 'none';
+                    const items = Array.from(grid.querySelectorAll('.circle-item'));
+                    const finish = () => {
+                        frames = [];
+                        frameSizeTouched = false;
+                        clearQuickActive();
+                        selected.clear();
+                        setSelectHint('');
+                        stopAnimation();
+                        renderCircles();
+                        previewImage.style.display = 'none';
+                        placeholder.style.display = 'flex';
+                        previewOverlay.style.display = 'none';
+                    };
+                    if (!items.length) { finish(); return; }
+                    // Красиво убираем кадры сверху вниз (по порядку)
+                    const step = items.length > 1 ? Math.min(16, 320 / (items.length - 1)) : 0;
+                    items.forEach((el, k) => {
+                        el.style.animation = 'none';
+                        el.style.transitionDelay = Math.min(k * step, 320) + 'ms';
+                        el.classList.add('removing');
+                    });
+                    const delay = Math.min(520, items.length * step + 220);
+                    setTimeout(finish, delay);
                 });
             }
 
@@ -1827,11 +1955,11 @@
                 const indices = getPlaybackIndices();
                 const count = indices.length;
                 const onlySelected = selected.size > 0;
-                const enough = onlySelected ? count >= 1 : count >= MIN_FRAMES;
+                const enough = count >= 1;
                 if (!enough) {
                     widthDisplay.textContent = '—';
                     fileSizeEl.textContent = '—';
-                    previewInfo.innerHTML = `<i class="fas fa-plus-circle" style="color:#1a73e8;"></i> Добавьте ${MIN_FRAMES}–${MAX_FRAMES} кадров`;
+                    previewInfo.textContent = '';
                     return;
                 }
 
@@ -1865,7 +1993,7 @@
                 // без выделения — как раньше, нужно MIN_FRAMES..MAX_FRAMES кадров.
                 const hasFrames = selected.size > 0
                     ? (count >= 1 && frames.length <= MAX_FRAMES)
-                    : (frames.length >= MIN_FRAMES && frames.length <= MAX_FRAMES);
+                    : (frames.length >= 1 && frames.length <= MAX_FRAMES);
                 exportBtn.disabled = !hasFrames;
                 copyBtn.disabled = !hasFrames;
             }
@@ -1935,7 +2063,7 @@
                 // В спрайт идут только выделенные кадры (если выделение есть), иначе все
                 const indices = getPlaybackIndices();
                 const count = indices.length;
-                const enough = selected.size > 0 ? count >= 1 : count >= MIN_FRAMES;
+                const enough = count >= 1;
                 if (!enough || frames.length > MAX_FRAMES) return null;
 
                 const vertical = exportLayoutMode === 'vertical';
@@ -2191,6 +2319,15 @@
                 const tmpCtx = tmpCanvas.getContext('2d');
                 const pixels = new Uint8ClampedArray(w * h * 4);
 
+                // GIF всегда обрезаем по центру в квадрат (для GIF это обязательно)
+                const sq = Math.min(w, h);
+                const cropX = Math.floor((w - sq) / 2);
+                const cropY = Math.floor((h - sq) / 2);
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = sq;
+                outCanvas.height = sq;
+                const outCtx = outCanvas.getContext('2d');
+
                 let prevInfo = null;
                 let prevSnapshot = null;
                 let totalDelay = 0;
@@ -2230,7 +2367,9 @@
                     tmpCtx.putImageData(imageData, 0, 0);
                     ctx.drawImage(tmpCanvas, 0, 0);
 
-                    const dataUrl = canvas.toDataURL('image/png');
+                    outCtx.clearRect(0, 0, sq, sq);
+                    outCtx.drawImage(canvas, cropX, cropY, sq, sq, 0, 0, sq, sq);
+                    const dataUrl = outCanvas.toDataURL('image/png');
                     const img = await loadImageFromDataUrl(dataUrl);
                     if (img) {
                         out.push({
@@ -2239,8 +2378,8 @@
                             file,
                             name: `${file.name}#${i + 1}`,
                             delay: info.delay || 0,
-                            sourceWidth: w,
-                            sourceHeight: h
+                            sourceWidth: sq,
+                            sourceHeight: sq
                         });
                         totalDelay += (info.delay || 0);
                     }
@@ -2506,7 +2645,7 @@
                 });
             }
 
-            copySkinAnimBtn.addEventListener('click', copySkinAnimString);
+            if (copySkinAnimBtn) copySkinAnimBtn.addEventListener('click', copySkinAnimString);
             resetSpeedBtn.addEventListener('click', resetSpeed);
 
             // Keyboard shortcuts
@@ -2550,6 +2689,30 @@
                 document.querySelector('.circle-add')?.style.removeProperty('border-color');
                 const files = e.dataTransfer.files;
                 if (files.length > 0) {
+                    addFiles(files);
+                }
+            });
+
+            // Ctrl+V в любом месте страницы — добавить картинку/кадры из буфера
+            document.addEventListener('paste', (e) => {
+                const cd = e.clipboardData;
+                if (!cd) return;
+                const files = [];
+                if (cd.items && cd.items.length) {
+                    for (const item of cd.items) {
+                        if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+                            const f = item.getAsFile();
+                            if (f) files.push(f);
+                        }
+                    }
+                }
+                if (!files.length && cd.files && cd.files.length) {
+                    for (const f of cd.files) {
+                        if (f && f.type && f.type.startsWith('image/')) files.push(f);
+                    }
+                }
+                if (files.length) {
+                    e.preventDefault();
                     addFiles(files);
                 }
             });
