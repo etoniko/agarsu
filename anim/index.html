@@ -478,6 +478,23 @@
             cursor: pointer;
         }
 
+        .speed-controls input[type="number"] {
+            width: 74px;
+            padding: 5px 6px;
+            border: 1px solid #d0d4d9;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            text-align: center;
+            color: #1a1a2e;
+            background: #fff;
+            outline: none;
+        }
+
+        .speed-controls input[type="number"]:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
+
         .speed-controls select {
             padding: 3px 8px;
             border-radius: 8px;
@@ -503,6 +520,23 @@
             flex: 0 0 auto;
             padding: 6px 10px;
             font-size: 0.72rem;
+        }
+
+        .frame-controls input[type="number"] {
+            width: 72px;
+            padding: 5px 6px;
+            border: 1px solid #d0d4d9;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            text-align: center;
+            color: #1a1a2e;
+            background: #fff;
+            outline: none;
+        }
+
+        .frame-controls input[type="number"]:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
         }
 
         /* ===== PREVIEW ===== */
@@ -596,16 +630,16 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 380px;
-            max-height: 560px;
-            aspect-ratio: 1 / 1;
+            width: 400px;
+            height: 400px;
+            max-width: 100%;
             overflow: hidden;
             position: relative;
             margin: 0 auto;
-            max-width: 560px;
             background: transparent !important;
             border: none !important;
             padding: 0 !important;
+            transition: width 0.2s ease, height 0.2s ease;
         }
 
         .preview-frame {
@@ -623,8 +657,8 @@
         }
 
         .preview-circle {
-            width: 92%;
-            height: 92%;
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
             overflow: hidden;
             position: relative;
@@ -802,7 +836,7 @@
             .circle-grid { gap: 10px; padding: 10px 0; }
             .stats-bar { gap: 10px; padding: 6px 12px; font-size: 0.7rem; flex-wrap: wrap; }
             .btn { min-width: 70px; padding: 7px 12px; font-size: 0.75rem; }
-            .preview-container { min-height: 280px; max-height: 380px; }
+
             .preview-overlay { font-size: 0.55rem; padding: 3px 10px; bottom: 10px; }
             .bg-controls input[type="color"] { width: 24px; height: 24px; }
             .bg-controls .bg-preset { width: 24px; height: 24px; }
@@ -816,7 +850,7 @@
             .circle-item .remove-btn, .circle-item .edit-btn { width: 24px; height: 24px; font-size: 9px; }
             .circle-item .index-badge { font-size: 7px; }
             .circle-grid { gap: 8px; padding: 8px 0; }
-            .preview-container { min-height: 220px; max-height: 280px; }
+
             .stats-bar { gap: 6px; padding: 4px 10px; font-size: 0.65rem; }
             .stats-bar .stat i { width: 12px; }
             .btn { min-width: 55px; padding: 5px 10px; font-size: 0.68rem; }
@@ -827,70 +861,192 @@
             .speed-controls { padding: 8px 10px; gap: 8px; font-size: 0.7rem; }
             .speed-controls input[type="range"] { width: 90px; }
         }
-    </style>
+    
+        /* ===== VK-like clean UI ===== */
+        body { padding: 16px; background: #edeef0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        .app { max-width: 1120px; padding: 18px 20px 22px; border-radius: 16px; background: #ffffff; border: 1px solid #e1e3e6; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); }
+
+        .app-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #e1e3e6; }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-icon { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 10px; background: #e7f1ff; color: #0077ff; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+        .brand h1 { margin: 0; font-size: 18px; font-weight: 700; color: #000000; letter-spacing: -0.2px; }
+        .brand .subtitle { margin-top: 2px; font-size: 12px; color: #818c99; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+        .btn-vk { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #e1e3e6; border-radius: 8px; background: #ffffff; color: #2c2d2e; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; white-space: nowrap; }
+        .btn-vk:hover:not(:disabled) { background: #f5f6f8; border-color: #c5c8cc; }
+        .btn-vk:active:not(:disabled) { background: #ebecef; }
+        .btn-vk:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-vk.primary { background: #0077ff; border-color: #0077ff; color: #ffffff; }
+        .btn-vk.primary:hover:not(:disabled) { background: #006be6; border-color: #006be6; }
+        .btn-vk.danger { color: #e64646; border-color: #f4d6d6; background: #fff7f7; }
+        .btn-vk.danger:hover:not(:disabled) { background: #ffecec; border-color: #eeb5b5; }
+        .btn-vk.small { height: 30px; padding: 0 10px; font-size: 11px; }
+
+        .stats-bar { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 14px; background: transparent; border: 0; border-radius: 0; }
+        .stats-bar .stat { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid #e1e3e6; border-radius: 999px; background: #f7f8fa; color: #6d7885; font-size: 11px; }
+        .stats-bar .stat i { width: auto; color: #818c99; font-size: 11px; }
+        .stats-bar .stat strong { color: #2c2d2e; font-size: 11px; font-weight: 700; }
+
+        .workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+        .sidebar { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .main-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+        .panel { padding: 12px; border: 1px solid #e1e3e6; border-radius: 12px; background: #fafbfc; }
+        .panel-title { margin-bottom: 8px; color: #2c2d2e; font-size: 12px; font-weight: 700; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; color: #6d7885; font-size: 11px; font-weight: 600; }
+        .field:last-child { margin-bottom: 0; }
+        .field input, .field select, .text-input, .speed-row input[type="number"], .quick-custom input[type="number"] { width: 100%; height: 32px; padding: 0 9px; border: 1px solid #d0d4d9; border-radius: 8px; background: #ffffff; color: #2c2d2e; font-family: inherit; font-size: 12px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+        .field input:focus, .field select:focus, .text-input:focus, .speed-row input[type="number"]:focus, .quick-custom input[type="number"]:focus { border-color: #0077ff; box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.12); }
+        .field select { cursor: pointer; }
+        .subtitle, .muted-line, .muted { color: #818c99; font-size: 11px; }
+        .muted-line { margin-top: 8px; }
+        .muted-line strong { color: #2c2d2e; }
+
+        .speed-row { display: flex; align-items: center; gap: 6px; }
+        .speed-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: #0077ff; cursor: pointer; }
+        .speed-row input[type="number"] { width: 62px; flex: 0 0 auto; padding: 0 4px; text-align: center; }
+        .speed-row .unit { flex: 0 0 auto; color: #818c99; font-size: 11px; }
+        .panel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+        .bg-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .bg-controls input[type="color"], .bg-controls .bg-preset { width: 26px; height: 26px; flex: 0 0 auto; border: 1px solid #d0d4d9; border-radius: 7px; padding: 1px; background-color: #fff; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
+        .bg-controls .bg-preset:hover { transform: translateY(-1px); border-color: #0077ff; }
+        .bg-controls .bg-preset.active { border-color: #0077ff; box-shadow: 0 0 0 2px rgba(0, 119, 255, 0.2); }
+        .bg-controls .bg-preset-transparent { background: repeating-conic-gradient(#e1e3e6 0% 25%, #ffffff 0% 50%) 0 0 / 10px 10px; }
+
+        .quick-title { margin: 10px 0 6px; color: #6d7885; font-size: 11px; font-weight: 600; }
+        .select-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: none; }
+        .quick-btn { min-height: 28px; padding: 0 8px; border: 1px solid #d0d4d9; border-radius: 8px; background: #ffffff; color: #2c2d2e; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; white-space: nowrap; }
+        .quick-btn:hover { background: #f5f6f8; border-color: #b8bcc2; }
+        .quick-btn.active, .quick-btn.active:hover { background: #0077ff; border-color: #0077ff; color: #ffffff; }
+        .quick-btn.primary { background: #0077ff; border-color: #0077ff; color: #ffffff; }
+        .quick-custom { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding-top: 6px; border-top: 1px solid #e1e3e6; flex: 1 1 100%; color: #818c99; font-size: 11px; }
+        .quick-custom input[type="number"] { width: 48px; height: 28px; padding: 0 4px; text-align: center; }
+        .select-hint { margin-top: 6px; color: #818c99; font-size: 11px; line-height: 1.35; }
+        .select-hint:empty { display: none; }
+        .select-hint.warn { color: #e64646; font-weight: 600; }
+
+        .preview-section, .frames-section { padding: 14px; border: 1px solid #e1e3e6; border-radius: 12px; background: #ffffff; }
+        .preview-section { margin: 0; }
+        .preview-header, .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .preview-header h3, .section-head h3 { margin: 0; color: #2c2d2e; font-size: 14px; font-weight: 700; }
+        .preview-container { margin: 0 auto; background: transparent !important; border: 0 !important; padding: 0 !important; }
+        .preview-frame { border: 1px solid #e1e3e6; border-radius: 14px; }
+        .preview-circle { border: 0; box-shadow: none; }
+        .preview-placeholder { gap: 4px; color: #818c99; font-size: 12px; }
+        .preview-placeholder i { color: #b8bcc2; font-size: 28px; }
+        .preview-overlay { bottom: 8px; padding: 3px 9px; border-radius: 999px; font-size: 10px; }
+        .preview-header #previewInfo { color: #818c99; font-size: 11px; }
+
+        .frames-section { padding-bottom: 12px; }
+        .circle-grid { gap: 8px; padding: 2px 0 0; min-height: 62px; }
+        .circle-item, .circle-add { width: 58px; height: 58px; border-width: 2px; box-shadow: none; }
+        .circle-item:hover { transform: translateY(-1px) scale(1.03); }
+        .circle-item .index-badge { padding: 0; font-size: 7px; }
+        .circle-item .remove-btn { top: 3px; left: 3px; width: 17px; height: 17px; border-width: 1px; font-size: 8px; }
+        .circle-item .select-check { top: 3px; right: 3px; width: 16px; height: 16px; border-width: 1px; font-size: 9px; }
+        .circle-item .edit-btn { width: 24px; height: 24px; font-size: 10px; }
+        .circle-add { font-size: 20px; }
+        .select-quick .quick-custom input { width: 48px; }
+
+        @media (max-width: 800px) {
+            .workspace { grid-template-columns: 1fr; }
+            .sidebar { order: 2; }
+            .main-col { order: 1; }
+        }
+        @media (max-width: 560px) {
+            body { padding: 8px; }
+            .app { padding: 12px; border-radius: 12px; }
+            .app-header { align-items: flex-start; flex-wrap: wrap; }
+            .header-actions { width: 100%; justify-content: flex-start; }
+            .btn-vk { height: 32px; font-size: 11px; }
+            .preview-section, .frames-section { padding: 10px; }
+            .circle-item, .circle-add { width: 50px; height: 50px; }
+        }
+
+        /* ===== In-page banner / notifications ===== */
+        .banner-root { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 99999; width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .banner { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border: 1px solid #e1e3e6; border-radius: 12px; background: #ffffff; color: #2c2d2e; font-size: 12px; line-height: 1.35; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16); animation: bannerIn 0.2s ease; }
+        .banner.warn { border-color: #f0dfb5; background: #fffaf0; }
+        .banner.error { border-color: #f4c7c7; background: #fff7f7; }
+        .banner.success { border-color: #c8e6d0; background: #f4fbf6; }
+        .banner-text { flex: 1 1 auto; min-width: 0; white-space: pre-line; word-break: break-word; }
+        .banner-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+        .banner.hide { opacity: 0; transform: translateY(-8px); transition: opacity 0.2s ease, transform 0.2s ease; }
+        @keyframes bannerIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 </head>
 <body>
 
     <div class="app">
 
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon"><i class="fas fa-layer-group"></i></div>
+                <div class="brand-text">
+                    <h1>Sprite Studio</h1>
+                    <div class="subtitle">Редактор спрайт-листов</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-vk primary" id="exportBtn" disabled title="Скачать PNG (Ctrl+E)"><i class="fas fa-download"></i> Скачать</button>
+                <button class="btn-vk" id="copyBtn" disabled title="Копировать PNG в буфер"><i class="fas fa-copy"></i> Копировать</button>
+                <button class="btn-vk" id="toggleAnimBtn" title="Пауза / пуск (Пробел)"><i class="fas fa-pause"></i> Пауза</button>
+                <button class="btn-vk danger" id="clearAllBtn" title="Очистить все кадры"><i class="fas fa-trash-alt"></i> Очистить</button>
+            </div>
+        </header>
+
         <div class="stats-bar">
-            <span class="stat"><i class="fas fa-images"></i> Кадры: <strong id="frameCount" class="highlight-blue">0</strong></span>
-            <span class="stat"><i class="fas fa-arrows-alt-h"></i> Ширина: <strong id="widthDisplay">—</strong></span>
-            <span class="stat"><i class="fas fa-weight-hanging"></i> Вес: <strong id="fileSize">—</strong></span>
-            <span class="stat"><i class="fas fa-flag"></i> Высота: <strong class="highlight-green">400px</strong></span>
-            <span class="stat"><i class="fas fa-play"></i> FPS: <strong class="highlight-red" id="fpsDisplay">10</strong></span>
+            <span class="stat" title="Количество кадров"><i class="fas fa-images"></i> Кадров: <strong id="frameCount">0</strong></span>
+            <span class="stat" title="Размер спрайт-листа"><i class="fas fa-arrows-alt-h"></i> Спрайт: <strong id="widthDisplay">—</strong></span>
+            <span class="stat" title="Примерный вес PNG"><i class="fas fa-weight-hanging"></i> Вес: <strong id="fileSize">—</strong></span>
+            <span class="stat" title="Размер одного кадра"><i class="fas fa-vector-square"></i> Кадр: <strong id="frameSizeDisplay">400×400px</strong></span>
+            <span class="stat" title="Скорость кадров"><i class="fas fa-play"></i> Скорость: <strong id="fpsDisplay">100</strong> мс</span>
         </div>
 
-        <div class="select-bar">
-            <label for="selectInput"><i class="fas fa-object-group"></i> Выделить кадры:</label>
-            <input type="text" id="selectInput" autocomplete="off" spellcheck="false"
-                   placeholder="напр. 1 3 5  ·  1-6  ·  через 4  ·  /4  ·  3/4  ·  4-240/4  ·  123456" />
-            <button class="btn btn-secondary" id="selectApplyBtn" type="button" title="Выделить кадры по номерам (Enter)">
-                <i class="fas fa-check-square"></i> Выделить
-            </button>
-            <button class="btn btn-secondary" id="selectClearBtn" type="button" title="Снять выделение (Esc)">
-                <i class="fas fa-square"></i> Снять
-            </button>
-            <button class="btn btn-danger" id="deleteSelectedBtn" type="button" disabled title="Удалить все выделенные кадры (Delete)">
-                <i class="fas fa-trash-alt"></i> Удалить выбранные (<span id="selectedCount">0</span>)
-            </button>
-            <div class="select-quick" id="selectQuick">
-                <span class="quick-label"><i class="fas fa-bolt"></i> Быстрый выбор:</span>
-                <button type="button" class="quick-btn" data-quick="step" data-every="1" title="Выделить все кадры (повторный клик — снять)">Все</button>
-                <button type="button" class="quick-btn" data-quick="step" data-every="2" title="Кадры 1, 3, 5, 7… (повторный клик — снять)">Через 2</button>
-                <button type="button" class="quick-btn" data-quick="step" data-every="3" title="Кадры 1, 4, 7, 10… (повторный клик — снять)">Через 3</button>
-                <button type="button" class="quick-btn" data-quick="step" data-every="4" title="Кадры 1, 5, 9, 13… (повторный клик — снять)">Через 4</button>
-                <button type="button" class="quick-btn" data-quick="step" data-every="5" title="Кадры 1, 6, 11, 16… (повторный клик — снять)">Через 5</button>
-                <button type="button" class="quick-btn" data-quick="step" data-every="6" title="Кадры 1, 7, 13, 19… (повторный клик — снять)">Через 6</button>
-                <button type="button" class="quick-btn" data-quick="odd" title="Нечётные кадры: 1, 3, 5… (повторный клик — снять)">Нечётные</button>
-                <button type="button" class="quick-btn" data-quick="even" title="Чётные кадры: 2, 4, 6… (повторный клик — снять)">Чётные</button>
-                <span class="quick-custom" title="Свой шаг: начиная с кадра «с №», брать каждый N-й">
-                    <span>с №</span>
-                    <input type="number" id="stepStart" min="1" max="240" value="1" />
-                    <span>через</span>
-                    <input type="number" id="stepEvery" min="1" max="240" value="4" />
-                    <button type="button" class="quick-btn primary" id="stepCustomBtn">Выделить</button>
-                </span>
-            </div>
-            <div class="select-hint" id="selectHint">
-                <b>Кнопками:</b> «Через 4» → 1, 5, 9, 13…; «с № 4 через 4» → 4, 8, 12…; «Через 2» → 1, 3, 5…; повторный клик по активной кнопке снимает выделение.<br>
-                <b>Вручную (по желанию):</b> <b>1 3 5</b> — кадры 1, 3, 5 · <b>1 4</b> — кадры 1 и 4 · <b>123456</b> — 1, 2, 3, 4, 5, 6 · <b>1-6</b> — диапазон · <b>10</b> — десятый кадр ·
-                <b>чет</b> / <b>нечет</b> — чётные / нечётные.<br>
-                <b>Через N / каждые N / шаг N / «/N»</b> — все кадры с шагом N от 1-го: <b>через 4</b> или <b>/4</b> → 1, 5, 9, 13… · <b>через 5</b> → 1, 6, 11, 16…
-                <b>3/4</b> → с 3-го через 4 (3, 7, 11…) · <b>4/4</b> → 4, 8, 12… · <b>4-240/4</b> → с 4-го по 240-й через 4.<br>
-                Клик по кадру тоже выделяет. Красный крестик слева сверху удаляет кадр сразу.<br>
-                <b>Предпросмотр, «Скачать» и «Копировать»:</b> пока есть выделение, берутся только выделенные кадры по порядку (ширина/вес спрайта тоже считаются по ним). «Снять» / Esc — снова все кадры.
-            </div>
-        </div>
+        <div class="workspace">
+            <aside class="sidebar">
 
-        <div class="circle-grid" id="circleGrid"></div>
+                <div class="panel">
+                    <div class="panel-title">Размер кадра</div>
+                    <div class="field-row">
+                        <label class="field">
+                            <span>Ширина</span>
+                            <input type="number" id="frameWidthInput" min="16" max="4096" step="1" value="400" title="Ширина одного кадра" />
+                        </label>
+                        <label class="field">
+                            <span>Высота</span>
+                            <input type="number" id="frameHeightInput" min="16" max="4096" step="1" value="400" title="Высота одного кадра" />
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>Раскладка листа</span>
+                        <select id="exportLayout" title="Как расположить кадры в PNG">
+                            <option value="horizontal" selected>Горизонтально</option>
+                            <option value="vertical">Вертикально</option>
+                        </select>
+                    </label>
+                </div>
 
-        <div class="preview-section">
-            <div class="preview-header">
-                <h3><i class="fas fa-eye"></i> Предпросмотр</h3>
-                <div class="info">
+                <div class="panel">
+                    <div class="panel-title">Скорость анимации</div>
+                    <div class="speed-row">
+                        <input type="range" id="fpsRange" min="16" max="1000" value="100" step="1" title="Скорость" />
+                        <input type="number" id="speedNumberInput" min="16" max="5000" value="100" step="1" title="Миллисекунд на кадр" />
+                        <span id="speedUnitLabel" class="unit">мс</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn-vk small" id="copySkinAnimBtn" title="Скопировать строку для SKIN_ANIM_MS"><i class="fas fa-clipboard"></i> Скопировать код</button>
+                        <button class="btn-vk small" id="resetSpeedBtn" title="Сбросить скорость к 100 мс"><i class="fas fa-undo"></i> Сброс</button>
+                    </div>
+                    <div class="muted-line">Длительность цикла: <strong id="cycleValue">0</strong> мс</div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Фон превью</div>
                     <div class="bg-controls">
-                        <label><i class="fas fa-fill-drip"></i> Фон:</label>
                         <div class="bg-preset bg-preset-transparent active" data-bg="transparent" title="Прозрачный"></div>
                         <div class="bg-preset" style="background:#1a1a2e;" data-bg="#1a1a2e" title="Тёмный"></div>
                         <div class="bg-preset" style="background:#ffffff;" data-bg="#ffffff" title="Белый"></div>
@@ -899,85 +1055,79 @@
                         <div class="bg-preset" style="background:#34a853;" data-bg="#34a853" title="Зелёный"></div>
                         <input type="color" id="customBgColor" value="#1a1a2e" title="Свой цвет" />
                     </div>
-                    <span id="previewInfo">
-                        <i class="fas fa-plus-circle" style="color:#1a73e8;"></i> 2–240 кадров
-                    </span>
                 </div>
-            </div>
 
-            <!-- ===== SPEED CONTROLS ===== -->
-            <div class="speed-controls">
-                <label>
-                    <i class="fas fa-tachometer-alt"></i>
-                    Скорость:
-                    <input type="range" id="fpsRange" min="1" max="60" value="10" step="1" />
-                    <strong id="fpsValue">10</strong> fps
-                    <span class="ms-hint">(<span id="msValue">100</span> ms/кадр)</span>
-                </label>
-                <label>
-                    <i class="fas fa-repeat"></i>
-                    Цикл:
-                    <strong id="cycleValue">0</strong> ms
-                </label>
-                <label>
-                    <i class="fas fa-cog"></i>
-                    Режим:
-                    <select id="speedMode">
-                        <option value="fps" selected>FPS (кадр/сек)</option>
-                        <option value="ms">мс на кадр</option>
-                        <option value="cycle">Цикл (мс)</option>
-                    </select>
-                </label>
-                <button class="btn btn-primary speed-copy" id="copySkinAnimBtn" title="Скопировать строку для SKIN_ANIM_MS">
-                    <i class="fas fa-clipboard"></i> Скопировать
-                </button>
-                <button class="btn btn-secondary speed-reset" id="resetSpeedBtn" title="Сбросить к 10 fps">
-                    <i class="fas fa-undo"></i>
-                </button>
-            </div>
-
-            <div class="preview-container">
-                <div class="preview-frame" id="previewFrame">
-                    <div class="preview-circle" id="previewCircle">
-                        <img id="previewImage" src="" alt="Превью" />
+                <div class="panel">
+                    <div class="panel-title">Выделение кадров</div>
+                    <input type="text" id="selectInput" class="text-input" autocomplete="off" spellcheck="false"
+                           placeholder="Например: 1 3 5 или 1-6" title="Номера или диапазоны кадров" />
+                    <div class="panel-actions">
+                        <button class="btn-vk small primary" id="selectApplyBtn" type="button" title="Выделить по номерам (Enter)"><i class="fas fa-check"></i> Выделить</button>
+                        <button class="btn-vk small" id="selectClearBtn" type="button" title="Снять выделение (Esc)">Снять</button>
+                        <button class="btn-vk small danger" id="deleteSelectedBtn" type="button" disabled title="Удалить выделенные кадры (Delete)"><i class="fas fa-trash-alt"></i> Удалить (<span id="selectedCount">0</span>)</button>
                     </div>
-                    <div class="preview-placeholder" id="placeholder">
-                        <i class="fas fa-images"></i>
-                        <span>Нажмите на круг <i class="fas fa-plus-circle"></i></span>
+                    <div class="quick-title">Быстрый выбор</div>
+                    <div class="select-quick" id="selectQuick">
+                        <button type="button" class="quick-btn" data-quick="step" data-every="1" title="Выделить все кадры">Все</button>
+                        <button type="button" class="quick-btn" data-quick="step" data-every="2" title="Кадры 1, 3, 5…">Шаг 2</button>
+                        <button type="button" class="quick-btn" data-quick="step" data-every="3" title="Кадры 1, 4, 7…">Шаг 3</button>
+                        <button type="button" class="quick-btn" data-quick="step" data-every="4" title="Кадры 1, 5, 9…">Шаг 4</button>
+                        <button type="button" class="quick-btn" data-quick="step" data-every="5" title="Кадры 1, 6, 11…">Шаг 5</button>
+                        <button type="button" class="quick-btn" data-quick="step" data-every="6" title="Кадры 1, 7, 13…">Шаг 6</button>
+                        <button type="button" class="quick-btn" data-quick="odd" title="Нечётные кадры: 1, 3, 5…">Нечётные</button>
+                        <button type="button" class="quick-btn" data-quick="even" title="Чётные кадры: 2, 4, 6…">Чётные</button>
+                        <span class="quick-custom" title="Свой шаг: с какого кадра и через сколько">
+                            <input type="number" id="stepStart" min="1" max="240" value="1" title="С какого кадра" />
+                            <span>/</span>
+                            <input type="number" id="stepEvery" min="1" max="240" value="4" title="Каждый N-й" />
+                            <button type="button" class="quick-btn primary" id="stepCustomBtn" title="Выделить с шагом">ОК</button>
+                        </span>
                     </div>
-                    <div class="preview-overlay" id="previewOverlay" style="display:none;">
-                        <span class="live-dot"></span>
-                        <span id="frameIndicator">1 / 1</span>
-                    </div>
+                    <div class="select-hint" id="selectHint"></div>
                 </div>
-            </div>
-            <div class="btn-group">
-                <button class="btn btn-success" id="exportBtn" disabled>
-                    <i class="fas fa-download"></i> Скачать
-                </button>
-                <button class="btn btn-secondary" id="copyBtn" disabled>
-                    <i class="fas fa-copy"></i> Копировать
-                </button>
-                <button class="btn btn-danger" id="clearAllBtn">
-                    <i class="fas fa-trash-alt"></i> Очистить
-                </button>
-                <button class="btn btn-primary" id="toggleAnimBtn">
-                    <i class="fas fa-pause"></i> Пауза
-                </button>
-            </div>
-        </div>
 
-        <div class="example-hint">
-            <span><i class="fas fa-circle blue"></i> + <i class="fas fa-circle red"></i> + <i class="fas fa-circle green"></i> = <i class="fas fa-arrow-right"></i> <i class="fas fa-images"></i> Спрайт</span>
-            <span><i class="fas fa-arrows-alt"></i> Перетащите кадры</span>
-            <span><i class="fas fa-pen"></i> Наведите для замены</span>
-            <span><i class="fas fa-palette"></i> Фон под скином</span>
+            </aside>
+
+            <main class="main-col">
+                <section class="preview-section">
+                    <div class="preview-header">
+                        <h3>Предпросмотр</h3>
+                        <span id="previewInfo" class="muted"></span>
+                    </div>
+                    <div class="preview-container">
+                        <div class="preview-frame" id="previewFrame">
+                            <div class="preview-circle" id="previewCircle">
+                                <img id="previewImage" src="" alt="Превью" />
+                            </div>
+                            <div class="preview-placeholder" id="placeholder">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Добавьте кадры</span>
+                            </div>
+                            <div class="preview-overlay" id="previewOverlay" style="display:none;">
+                                <span class="live-dot"></span>
+                                <span id="frameIndicator">1 / 1</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="frames-section">
+                    <div class="section-head">
+                        <h3>Кадры</h3>
+                        <span class="muted">Перетащите файлы в окно или нажмите +</span>
+                    </div>
+                    <div class="circle-grid" id="circleGrid"></div>
+                </section>
+            </main>
         </div>
     </div>
 
-    <input type="file" id="fileInput" multiple accept="image/*" />
-    <input type="file" id="editFileInput" accept="image/*" />
+    <div class="banner-root" id="bannerRoot"></div>
 
+    <input type="file" id="fileInput" multiple accept="image/*,.gif" />
+    <input type="file" id="editFileInput" accept="image/*,.gif" />
+
+    <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
     <script>
         (function() {
             'use strict';
@@ -987,6 +1137,7 @@
             const previewImage = document.getElementById('previewImage');
             const previewFrame = document.getElementById('previewFrame');
             const previewCircle = document.getElementById('previewCircle');
+            const previewContainer = document.querySelector('.preview-container');
             const placeholder = document.getElementById('placeholder');
             const previewOverlay = document.getElementById('previewOverlay');
             const frameIndicator = document.getElementById('frameIndicator');
@@ -1001,6 +1152,68 @@
             const fileInput = document.getElementById('fileInput');
             const editFileInput = document.getElementById('editFileInput');
             const customBgColor = document.getElementById('customBgColor');
+            const bannerRoot = document.getElementById('bannerRoot');
+
+            // ---- In-page banners instead of alert/confirm/prompt ----
+            function showBanner(message, opts) {
+                if (!bannerRoot) return;
+                opts = opts || {};
+                const b = document.createElement('div');
+                b.className = 'banner' + (opts.type ? ' ' + opts.type : '');
+                const text = document.createElement('div');
+                text.className = 'banner-text';
+                text.textContent = String(message == null ? '' : message);
+                b.appendChild(text);
+
+                let hideTimer = null;
+                const close = () => {
+                    if (hideTimer) clearTimeout(hideTimer);
+                    b.classList.add('hide');
+                    setTimeout(() => b.remove(), 200);
+                };
+
+                if (opts.actions && opts.actions.length) {
+                    const actions = document.createElement('div');
+                    actions.className = 'banner-actions';
+                    opts.actions.forEach((act) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'btn-vk small' + (act.className ? ' ' + act.className : '');
+                        btn.textContent = act.label || 'ОК';
+                        btn.addEventListener('click', () => {
+                            close();
+                            if (typeof act.onClick === 'function') act.onClick();
+                        });
+                        actions.appendChild(btn);
+                    });
+                    b.appendChild(actions);
+                } else if (opts.duration !== 0) {
+                    hideTimer = setTimeout(close, opts.duration || 4000);
+                }
+
+                // Один баннер за раз, чтобы не засорять экран
+                bannerRoot.innerHTML = '';
+                bannerRoot.appendChild(b);
+                return b;
+            }
+
+            function confirmBanner(message, confirmLabel, onConfirm) {
+                showBanner(message, {
+                    type: 'warn',
+                    duration: 0,
+                    actions: [
+                        {
+                            label: confirmLabel || 'Удалить',
+                            className: 'danger',
+                            onClick: onConfirm
+                        },
+                        {
+                            label: 'Отмена',
+                            onClick: function () {}
+                        }
+                    ]
+                });
+            }
 
             // ---- Selection DOM ----
             const selectInput = document.getElementById('selectInput');
@@ -1018,19 +1231,34 @@
 
             // ---- Speed control DOM ----
             const fpsRange = document.getElementById('fpsRange');
-            const fpsValue = document.getElementById('fpsValue');
+            const speedNumberInput = document.getElementById('speedNumberInput');
+            const speedUnitLabel = document.getElementById('speedUnitLabel');
             const msValue = document.getElementById('msValue');
             const cycleValue = document.getElementById('cycleValue');
-            const speedMode = document.getElementById('speedMode');
             const copySkinAnimBtn = document.getElementById('copySkinAnimBtn');
             const resetSpeedBtn = document.getElementById('resetSpeedBtn');
             const fpsDisplay = document.getElementById('fpsDisplay');
 
+            // ---- Frame size / sprite layout DOM ----
+            const frameWidthInput = document.getElementById('frameWidthInput');
+            const frameHeightInput = document.getElementById('frameHeightInput');
+            const exportLayout = document.getElementById('exportLayout');
+            const frameSizeDisplay = document.getElementById('frameSizeDisplay');
+
             const MAX_FRAMES = 240;
             const MIN_FRAMES = 2;
-            const FRAME_HEIGHT = 400;
+            const DEFAULT_FRAME_WIDTH = 400;
+            const DEFAULT_FRAME_HEIGHT = 400;
+            const MIN_FRAME_SIZE = 16;
+            const MAX_FRAME_SIZE = 4096;
             const MIN_MS = 16;      // браузерный минимум setTimeout ~16ms
             const MAX_MS = 5000;    // разумный максимум
+
+            let frameWidth = DEFAULT_FRAME_WIDTH;
+            let frameHeight = DEFAULT_FRAME_HEIGHT;
+            let frameSizeTouched = false;
+            let exportLayoutMode = 'horizontal';
+            let importBusy = false;
 
             let frames = [];
             let animTimer = null;
@@ -1045,8 +1273,8 @@
             // ---- SPEED STATE ----
             // Храним "каноничное" значение: ms на кадр.
             // FPS и cycle считаются от него.
-            let animMsPerFrame = 100;   // default 10 fps
-            let currentSpeedMode = 'fps';
+            let animMsPerFrame = 100;   // default 100 ms/кадр (10 fps)
+            let currentSpeedMode = 'ms';
 
             // ---- BACKGROUND ----
             let currentBg = 'transparent';
@@ -1094,45 +1322,30 @@
             }
 
             function updateSpeedUI() {
-                const fps = msToFps(animMsPerFrame);
-                fpsValue.textContent = fps;
-                msValue.textContent = animMsPerFrame;
+                currentSpeedMode = 'ms';
+                if (msValue) msValue.textContent = animMsPerFrame;
                 cycleValue.textContent = currentCycleMs();
-                fpsDisplay.textContent = fps;
+                fpsDisplay.textContent = animMsPerFrame;
 
-                // Синхронизируем slider со сменой режима
-                if (currentSpeedMode === 'fps') {
-                    fpsRange.min = 1;
-                    fpsRange.max = 60;
-                    fpsRange.step = 1;
-                    // Не даём браузеру "прыгнуть", если значение вне диапазона
-                    const v = Math.max(1, Math.min(60, fps));
-                    if (Number(fpsRange.value) !== v) fpsRange.value = v;
-                } else if (currentSpeedMode === 'ms') {
-                    fpsRange.min = MIN_MS;
-                    fpsRange.max = 500;   // удобный диапазон для ms
-                    fpsRange.step = 1;
-                    const v = Math.max(MIN_MS, Math.min(500, animMsPerFrame));
-                    if (Number(fpsRange.value) !== v) fpsRange.value = v;
-                } else if (currentSpeedMode === 'cycle') {
-                    fpsRange.min = 50;
-                    fpsRange.max = 5000;
-                    fpsRange.step = 10;
-                    const v = Math.max(50, Math.min(5000, currentCycleMs()));
-                    if (Number(fpsRange.value) !== v) fpsRange.value = v;
+                // Всё всегда в миллисекундах на кадр
+                fpsRange.min = MIN_MS;
+                fpsRange.max = 1000;
+                fpsRange.step = 1;
+                const v = Math.max(MIN_MS, Math.min(1000, animMsPerFrame));
+                if (Number(fpsRange.value) !== v) fpsRange.value = v;
+
+                if (speedNumberInput) {
+                    speedNumberInput.min = MIN_MS;
+                    speedNumberInput.max = MAX_MS;
+                    speedNumberInput.step = 1;
+                    speedNumberInput.value = String(animMsPerFrame);
                 }
+                if (speedUnitLabel) speedUnitLabel.textContent = 'мс';
             }
 
             function applySpeedFromSlider() {
-                const v = Number(fpsRange.value) || 1;
-                if (currentSpeedMode === 'fps') {
-                    animMsPerFrame = fpsToMs(v);
-                } else if (currentSpeedMode === 'ms') {
-                    animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
-                } else if (currentSpeedMode === 'cycle') {
-                    const count = Math.max(1, getPlaybackIndices().length);
-                    animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v / count)));
-                }
+                const v = Number(fpsRange.value) || MIN_MS;
+                animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
                 updateSpeedUI();
                 if (frames.length >= MIN_FRAMES && !animPaused) {
                     // Перезапуск, чтобы новый интервал применился сразу
@@ -1142,6 +1355,18 @@
 
             function resetSpeed() {
                 animMsPerFrame = 100;
+                updateSpeedUI();
+                if (frames.length >= MIN_FRAMES && !animPaused) startAnimation();
+            }
+
+            function applySpeedFromNumberInput() {
+                if (!speedNumberInput) return;
+                const v = Number(speedNumberInput.value);
+                if (!Number.isFinite(v) || v <= 0) {
+                    updateSpeedUI();
+                    return;
+                }
+                animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, Math.round(v)));
                 updateSpeedUI();
                 if (frames.length >= MIN_FRAMES && !animPaused) startAnimation();
             }
@@ -1157,9 +1382,9 @@
                     'var SKIN_ANIM_MS = ' + JSON.stringify(sample, null, 2) + ';';
 
                 navigator.clipboard.writeText(js).then(() => {
-                    alert('✅ Скопировано:\n\n' + js);
+                    showBanner('Код скопирован:\n' + js, { type: 'success', duration: 6000 });
                 }).catch(() => {
-                    prompt('Скопируй вручную:', js);
+                    showBanner('Не удалось скопировать автоматически:\n' + js, { type: 'warn', duration: 8000 });
                 });
             }
 
@@ -1410,12 +1635,18 @@
                     setSelectHint(`Нельзя удалить ${n} кадр(ов): должно остаться минимум ${MIN_FRAMES} кадра.`, true);
                     return;
                 }
-                if (n > 1 && !confirm(`Удалить выбранные кадры (${n})?`)) return;
-                frames = frames.filter((_, i) => !selected.has(i));
-                clearQuickActive();
-                selected.clear();
-                setSelectHint('');
-                renderCircles();
+                const doDelete = () => {
+                    frames = frames.filter((_, i) => !selected.has(i));
+                    clearQuickActive();
+                    selected.clear();
+                    setSelectHint('');
+                    renderCircles();
+                };
+                if (n > 1) {
+                    confirmBanner(`Удалить выбранные кадры (${n})?`, 'Удалить', doDelete);
+                    return;
+                }
+                doDelete();
             }
 
             // ---- RENDER CIRCLES ----
@@ -1555,7 +1786,7 @@
 
             function removeFrame(index) {
                 if (frames.length <= MIN_FRAMES) {
-                    alert(`⚠️ Минимум ${MIN_FRAMES} кадра для склейки.`);
+                    showBanner(`Минимум ${MIN_FRAMES} кадра для склейки.`, { type: 'warn' });
                     return;
                 }
                 frames.splice(index, 1);
@@ -1565,27 +1796,32 @@
             }
 
             function replaceFrame(index, dataUrl, img) {
-                frames[index] = { ...frames[index], dataUrl, img };
+                const sw = (img && img.naturalWidth) || frames[index].sourceWidth;
+                const sh = (img && img.naturalHeight) || frames[index].sourceHeight;
+                frames[index] = { ...frames[index], dataUrl, img, sourceWidth: sw, sourceHeight: sh };
                 renderCircles();
             }
 
             function clearAll() {
                 if (frames.length === 0) return;
-                if (!confirm('🗑️ Удалить все кадры?')) return;
-                frames = [];
-                clearQuickActive();
-                selected.clear();
-                setSelectHint('');
-                stopAnimation();
-                renderCircles();
-                previewImage.style.display = 'none';
-                placeholder.style.display = 'flex';
-                previewOverlay.style.display = 'none';
+                confirmBanner('Удалить все кадры?', 'Удалить', () => {
+                    frames = [];
+                    frameSizeTouched = false;
+                    clearQuickActive();
+                    selected.clear();
+                    setSelectHint('');
+                    stopAnimation();
+                    renderCircles();
+                    previewImage.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                    previewOverlay.style.display = 'none';
+                });
             }
 
             function updateStats() {
                 const totalFrames = frames.length;
                 frameCountEl.textContent = totalFrames;
+                updatePreviewSize();
 
                 // Размер/вес считаем по тому, что реально уйдёт в спрайт: выделенные кадры или все
                 const indices = getPlaybackIndices();
@@ -1599,10 +1835,11 @@
                     return;
                 }
 
-                const totalWidth = count * FRAME_HEIGHT;
-                widthDisplay.textContent = `${totalWidth}px`;
+                const totalWidth = exportLayoutMode === 'vertical' ? frameWidth : count * frameWidth;
+                const totalHeight = exportLayoutMode === 'vertical' ? count * frameHeight : frameHeight;
+                widthDisplay.textContent = `${totalWidth}×${totalHeight}px`;
 
-                const totalPixels = totalWidth * FRAME_HEIGHT;
+                const totalPixels = totalWidth * totalHeight;
                 const estimatedBytes = Math.round(totalPixels * 4 * 0.55);
                 if (estimatedBytes > 1024 * 1024) {
                     fileSizeEl.textContent = (estimatedBytes / 1024 / 1024).toFixed(1) + ' MB';
@@ -1614,7 +1851,8 @@
 
                 previewInfo.innerHTML = `
                     <i class="fas fa-images" style="color:#1a73e8;"></i> ${count} кадров${onlySelected ? ` (выбрано из ${totalFrames})` : ''} ·
-                    <i class="fas fa-arrows-alt-h" style="color:#34a853;"></i> ${totalWidth}×${FRAME_HEIGHT}
+                    <i class="fas fa-arrows-alt-h" style="color:#34a853;"></i> ${totalWidth}×${totalHeight} ·
+                    кадр ${frameWidth}×${frameHeight}
                 `;
 
                 // Обновляем цикл, если уже отрисовано
@@ -1689,6 +1927,7 @@
                 toggleAnimBtn.innerHTML = animPaused ?
                     '<i class="fas fa-play"></i> Пуск' :
                     '<i class="fas fa-pause"></i> Пауза';
+                toggleAnimBtn.title = animPaused ? 'Продолжить (Пробел)' : 'Пауза (Пробел)';
             }
 
             // ---- EXPORT ----
@@ -1699,9 +1938,9 @@
                 const enough = selected.size > 0 ? count >= 1 : count >= MIN_FRAMES;
                 if (!enough || frames.length > MAX_FRAMES) return null;
 
-                const size = FRAME_HEIGHT;
-                const totalWidth = count * size;
-                const totalHeight = size;
+                const vertical = exportLayoutMode === 'vertical';
+                const totalWidth = vertical ? frameWidth : count * frameWidth;
+                const totalHeight = vertical ? count * frameHeight : frameHeight;
 
                 const canvas = document.createElement('canvas');
                 canvas.width = totalWidth;
@@ -1714,19 +1953,25 @@
                     const frame = frames[origIndex];
                     if (!frame) return;
                     const img = frame.img;
-                    const x = index * size;
-                    const centerX = x + size / 2;
-                    const centerY = size / 2;
-                    const radius = size / 2;
+                    const x = vertical ? 0 : index * frameWidth;
+                    const y = vertical ? index * frameHeight : 0;
+                    const centerX = x + frameWidth / 2;
+                    const centerY = y + frameHeight / 2;
+                    const radiusX = frameWidth / 2;
+                    const radiusY = frameHeight / 2;
 
                     ctx.save();
                     ctx.beginPath();
-                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    if (Math.abs(radiusX - radiusY) < 0.001) {
+                        ctx.arc(centerX, centerY, radiusX, 0, Math.PI * 2);
+                    } else {
+                        ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+                    }
                     ctx.closePath();
                     ctx.clip();
 
                     if (img && img.complete && img.naturalWidth > 0) {
-                        const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+                        const scale = Math.max(frameWidth / img.naturalWidth, frameHeight / img.naturalHeight);
                         const drawWidth = img.naturalWidth * scale;
                         const drawHeight = img.naturalHeight * scale;
                         const dx = centerX - drawWidth / 2;
@@ -1765,63 +2010,318 @@
                     await navigator.clipboard.write([
                         new ClipboardItem({ [blob.type]: blob })
                     ]);
-                    alert('✅ Изображение скопировано в буфер!');
+                    showBanner('Изображение скопировано в буфер', { type: 'success' });
                 } catch (e) {
-                    alert('❌ Не удалось скопировать: ' + e.message);
+                    showBanner('Не удалось скопировать: ' + e.message, { type: 'error' });
                 }
             }
 
             // ---- ADD / EDIT ----
-            function addFiles(fileList) {
-                const files = Array.from(fileList);
-                const validFiles = files.filter(f => f.type.startsWith('image/'));
-
-                if (validFiles.length === 0) {
-                    alert('⚠️ Пожалуйста, выберите изображения.');
-                    return;
-                }
-
-                const total = frames.length + validFiles.length;
-                if (total > MAX_FRAMES) {
-                    alert(`⚠️ Максимум ${MAX_FRAMES} кадров. Сейчас ${frames.length}, вы добавили ${validFiles.length}.`);
-                    return;
-                }
-
-                // Порядок кадров: раньше каждый файл пушился в frames сразу по завершении
-                // своей загрузки (кто быстрее прочитался — тот и первый), из-за чего кадры
-                // перемешивались и анимация дёргалась. Теперь батч сортируется по имени
-                // (натурально: frame_2 раньше frame_10) и добавляется строго по порядку
-                // после того, как загрузились все файлы.
-                const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-                validFiles.sort((a, b) => collator.compare(a.name || '', b.name || ''));
-
-                const loadOne = (file) => new Promise((resolve) => {
+            function readFileAsDataUrl(file) {
+                return new Promise((resolve) => {
                     const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const dataUrl = e.target.result;
-                        const img = new Image();
-                        img.onload = () => resolve({ img, dataUrl, file });
-                        img.onerror = () => {
-                            const fallbackImg = new Image();
-                            fallbackImg.src = dataUrl;
-                            resolve({ img: fallbackImg, dataUrl, file });
-                        };
-                        img.src = dataUrl;
-                    };
+                    reader.onload = (e) => resolve(e.target.result);
                     reader.onerror = () => resolve(null);
                     reader.readAsDataURL(file);
                 });
+            }
 
-                // Promise.all сохраняет порядок входного массива независимо от скорости загрузки
-                Promise.all(validFiles.map(loadOne)).then((loaded) => {
-                    loaded.forEach((item) => {
-                        if (item) frames.push(item);
-                    });
+            function readFileAsArrayBuffer(file) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+
+            function loadImageFromDataUrl(dataUrl) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => resolve(null);
+                    img.src = dataUrl;
+                });
+            }
+
+            function isGifFile(file) {
+                return /gif/i.test(file.type || '') || /\.gif$/i.test(file.name || '');
+            }
+
+            // Как резать большой PNG-спрайт: вертикально (400×8000) или горизонтально (8000×400).
+            // Не требуем точного совпадения с полями размера кадра — иначе легко получить 1 обрезанный кадр.
+            function detectSpriteSheet(img) {
+                const w = img.naturalWidth;
+                const h = img.naturalHeight;
+                if (!w || !h) return null;
+
+                // Вертикальный лист: ширина = один кадр, высота = несколько кадров.
+                if (h > w) {
+                    let cellH = 0;
+                    if (frameHeight && h > frameHeight && h % frameHeight === 0) {
+                        cellH = frameHeight;
+                    }
+                    // Запасной, самый надёжный вариант: квадратные кадры, 400×8000 → 20 кадров по 400×400.
+                    if (!cellH && h % w === 0 && h / w > 1) {
+                        cellH = w;
+                    }
+                    if (cellH) {
+                        const count = h / cellH;
+                        if (count > 1 && count <= MAX_FRAMES) {
+                            return {
+                                direction: 'vertical',
+                                cellWidth: w,
+                                cellHeight: cellH,
+                                cols: 1,
+                                rows: count,
+                                count
+                            };
+                        }
+                    }
+                }
+
+                // Горизонтальный лист: высота = один кадр, ширина = несколько кадров.
+                if (w > h) {
+                    let cellW = 0;
+                    if (frameWidth && w > frameWidth && w % frameWidth === 0) {
+                        cellW = frameWidth;
+                    }
+                    // Квадратные кадры: 8000×400 → 20 кадров по 400×400.
+                    if (!cellW && w % h === 0 && w / h > 1) {
+                        cellW = h;
+                    }
+                    if (cellW) {
+                        const count = w / cellW;
+                        if (count > 1 && count <= MAX_FRAMES) {
+                            return {
+                                direction: 'horizontal',
+                                cellWidth: cellW,
+                                cellHeight: h,
+                                cols: count,
+                                rows: 1,
+                                count
+                            };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // Разбивка готового большого PNG (спрайт-листа) на отдельные кадры.
+            async function sliceSpriteSheet(item) {
+                const sheet = detectSpriteSheet(item.img);
+                if (!sheet) return null;
+
+                if (sheet.count > MAX_FRAMES) {
+                    showBanner(`В PNG найдено ${sheet.count} кадров, максимум ${MAX_FRAMES}.`, { type: 'warn' });
+                    return [];
+                }
+
+                const out = [];
+                const cellW = sheet.cellWidth;
+                const cellH = sheet.cellHeight;
+                for (let row = 0; row < sheet.rows; row++) {
+                    for (let col = 0; col < sheet.cols; col++) {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = frameWidth;
+                        canvas.height = frameHeight;
+                        const ctx = canvas.getContext('2d');
+                        ctx.clearRect(0, 0, frameWidth, frameHeight);
+                        ctx.drawImage(
+                            item.img,
+                            col * cellW,
+                            row * cellH,
+                            cellW,
+                            cellH,
+                            0,
+                            0,
+                            frameWidth,
+                            frameHeight
+                        );
+                        const dataUrl = canvas.toDataURL('image/png');
+                        const img = await loadImageFromDataUrl(dataUrl);
+                        if (!img) continue;
+                        out.push({
+                            img,
+                            dataUrl,
+                            file: item.file,
+                            name: `${item.file.name}#${out.length + 1}`,
+                            sourceWidth: cellW,
+                            sourceHeight: cellH
+                        });
+                    }
+                }
+                console.log(`[sprite] PNG ${item.img.naturalWidth}×${item.img.naturalHeight} разбит на ${out.length} кадров (${sheet.direction}, ячейка ${cellW}×${cellH})`);
+                return out;
+            }
+
+            // GIF → отдельные PNG-кадры (с учётом прозрачности и disposal).
+            async function decodeGifToFrames(file) {
+                if (typeof GifReader === 'undefined') {
+                    showBanner('Не загрузилась библиотека для GIF (omggif). Проверьте интернет и обновите страницу.', { type: 'error', duration: 6000 });
+                    return [];
+                }
+                const buf = await readFileAsArrayBuffer(file);
+                if (!buf) return [];
+
+                let reader;
+                try {
+                    reader = new GifReader(new Uint8Array(buf));
+                } catch (e) {
+                    showBanner('Не удалось прочитать GIF: ' + e.message, { type: 'error' });
+                    return [];
+                }
+
+                const w = reader.width;
+                const h = reader.height;
+                const numFrames = reader.numFrames();
+                if (!numFrames) return [];
+                if (numFrames > MAX_FRAMES) {
+                    showBanner(`В GIF ${numFrames} кадров, максимум ${MAX_FRAMES}.`, { type: 'warn' });
+                    return [];
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                const tmpCanvas = document.createElement('canvas');
+                tmpCanvas.width = w;
+                tmpCanvas.height = h;
+                const tmpCtx = tmpCanvas.getContext('2d');
+                const pixels = new Uint8ClampedArray(w * h * 4);
+
+                let prevInfo = null;
+                let prevSnapshot = null;
+                let totalDelay = 0;
+                const out = [];
+
+                for (let i = 0; i < numFrames; i++) {
+                    let info;
+                    try {
+                        info = reader.frameInfo(i);
+                    } catch (e) {
+                        break;
+                    }
+
+                    // Применяем disposal предыдущего кадра
+                    if (i > 0 && prevInfo) {
+                        if (prevInfo.disposal === 2) {
+                            ctx.clearRect(prevInfo.x, prevInfo.y, prevInfo.width, prevInfo.height);
+                        } else if (prevInfo.disposal === 3 && prevSnapshot) {
+                            ctx.putImageData(prevSnapshot, 0, 0);
+                        }
+                    }
+
+                    let snapshot = null;
+                    if (info.disposal === 3) {
+                        snapshot = ctx.getImageData(0, 0, w, h);
+                    }
+
+                    pixels.fill(0);
+                    try {
+                        reader.decodeAndBlitFrameRGBA(i, pixels);
+                    } catch (e) {
+                        break;
+                    }
+
+                    const imageData = new ImageData(new Uint8ClampedArray(pixels), w, h);
+                    tmpCtx.clearRect(0, 0, w, h);
+                    tmpCtx.putImageData(imageData, 0, 0);
+                    ctx.drawImage(tmpCanvas, 0, 0);
+
+                    const dataUrl = canvas.toDataURL('image/png');
+                    const img = await loadImageFromDataUrl(dataUrl);
+                    if (img) {
+                        out.push({
+                            img,
+                            dataUrl,
+                            file,
+                            name: `${file.name}#${i + 1}`,
+                            delay: info.delay || 0,
+                            sourceWidth: w,
+                            sourceHeight: h
+                        });
+                        totalDelay += (info.delay || 0);
+                    }
+
+                    prevInfo = info;
+                    prevSnapshot = snapshot;
+                }
+
+                // Если у GIF была задержка кадров — подставим её как скорость (мс/кадр)
+                if (out.length > 1 && totalDelay > 0) {
+                    const avg = Math.round(totalDelay / out.length);
+                    if (avg > 0) {
+                        animMsPerFrame = Math.max(MIN_MS, Math.min(MAX_MS, avg));
+                    }
+                }
+
+                return out;
+            }
+
+            async function processOneFile(file) {
+                if (isGifFile(file)) {
+                    return await decodeGifToFrames(file);
+                }
+
+                const dataUrl = await readFileAsDataUrl(file);
+                if (!dataUrl) return [];
+                const img = await loadImageFromDataUrl(dataUrl);
+                if (!img) return [];
+
+                const item = {
+                    img,
+                    dataUrl,
+                    file,
+                    name: file.name,
+                    sourceWidth: img.naturalWidth,
+                    sourceHeight: img.naturalHeight
+                };
+                const sheet = detectSpriteSheet(img);
+                if (sheet) {
+                    return await sliceSpriteSheet(item);
+                }
+                return [item];
+            }
+
+            async function addFiles(fileList) {
+                if (importBusy) return;
+                const files = Array.from(fileList);
+                const validFiles = files.filter(f => (f.type && f.type.startsWith('image/')) || isGifFile(f));
+
+                if (validFiles.length === 0) {
+                    showBanner('Пожалуйста, выберите изображения или GIF.', { type: 'warn' });
+                    return;
+                }
+
+                // Порядок файлов — натуральный по имени (frame_2 раньше frame_10)
+                const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+                validFiles.sort((a, b) => collator.compare(a.name || '', b.name || ''));
+
+                importBusy = true;
+                try {
+                    for (const file of validFiles) {
+                        const items = await processOneFile(file);
+                        if (!items || !items.length) continue;
+
+                        if (frames.length + items.length > MAX_FRAMES) {
+                            showBanner(`Максимум ${MAX_FRAMES} кадров. Сейчас ${frames.length}, файл «${file.name}» добавит ${items.length}.`, { type: 'warn', duration: 6000 });
+                            continue;
+                        }
+                        if (frames.length === 0 && items.length > 0) {
+                            applyFrameSizeFromFirstFrame(items[0]);
+                        }
+                        items.forEach(item => frames.push(item));
+                    }
+
                     // после добавления новой пачки выделение сбрасываем (номера кадров изменились)
                     clearQuickActive();
                     selected.clear();
                     renderCircles();
-                });
+                } finally {
+                    importBusy = false;
+                }
             }
 
             function handleEditFile(file) {
@@ -1909,13 +2409,102 @@
                 document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('active'));
             });
 
+            // Frame size / export layout
+            function clampFrameSize(value, fallback) {
+                let n = parseInt(value, 10);
+                if (!Number.isFinite(n)) n = fallback;
+                return Math.max(MIN_FRAME_SIZE, Math.min(MAX_FRAME_SIZE, n));
+            }
+
+            function updatePreviewSize() {
+                if (!previewContainer) return;
+                const maxSide = 400;
+                const available = Math.min(maxSide, Math.max(120, window.innerWidth - 80));
+
+                // Превью берёт РАЗМЕР ОРИГИНАЛЬНОГО КАДРА (например 120×120),
+                // а не принудительно размер экспорта, но не больше 400px.
+                let origW = frameWidth;
+                let origH = frameHeight;
+                if (typeof frames !== 'undefined' && frames.length > 0) {
+                    const indices = getPlaybackIndices();
+                    const idx = indices.length ? indices[0] : 0;
+                    const f = frames[idx] || frames[0];
+                    if (f) {
+                        const sw = f.sourceWidth || (f.img && f.img.naturalWidth) || frameWidth;
+                        const sh = f.sourceHeight || (f.img && f.img.naturalHeight) || frameHeight;
+                        if (sw > 0 && sh > 0) {
+                            origW = sw;
+                            origH = sh;
+                        }
+                    }
+                }
+
+                const scale = Math.min(1, available / origW, available / origH);
+                const w = Math.max(1, Math.round(origW * scale));
+                const h = Math.max(1, Math.round(origH * scale));
+                previewContainer.style.width = w + 'px';
+                previewContainer.style.height = h + 'px';
+            }
+
+            function applyFrameSizeValues(w, h) {
+                frameWidth = clampFrameSize(w, DEFAULT_FRAME_WIDTH);
+                frameHeight = clampFrameSize(h, DEFAULT_FRAME_HEIGHT);
+                frameWidthInput.value = String(frameWidth);
+                frameHeightInput.value = String(frameHeight);
+                if (frameSizeDisplay) frameSizeDisplay.textContent = `${frameWidth}×${frameHeight}px`;
+                updatePreviewSize();
+                updateStats();
+                if (frames.length > 0) startAnimation();
+            }
+
+            function applyFrameSizeFromInputs() {
+                frameSizeTouched = true;
+                applyFrameSizeValues(frameWidthInput.value, frameHeightInput.value);
+            }
+
+            // Размер экспорта по умолчанию берётся с первого кадра (100×100 → 100×100)
+            function applyFrameSizeFromFirstFrame(item) {
+                if (!item || frameSizeTouched) return;
+                const sw = item.sourceWidth || (item.img && item.img.naturalWidth) || 0;
+                const sh = item.sourceHeight || (item.img && item.img.naturalHeight) || 0;
+                if (sw > 0 && sh > 0) {
+                    applyFrameSizeValues(sw, sh);
+                }
+            }
+
+            function onFrameSizeInput() {
+                if (!frameWidthInput || !frameHeightInput) return;
+                if (!frameWidthInput.value || !frameHeightInput.value) return;
+                applyFrameSizeFromInputs();
+            }
+
+            if (frameWidthInput) {
+                frameWidthInput.addEventListener('input', onFrameSizeInput);
+                frameWidthInput.addEventListener('change', applyFrameSizeFromInputs);
+            }
+            if (frameHeightInput) {
+                frameHeightInput.addEventListener('input', onFrameSizeInput);
+                frameHeightInput.addEventListener('change', applyFrameSizeFromInputs);
+            }
+            if (exportLayout) {
+                exportLayout.addEventListener('change', () => {
+                    exportLayoutMode = exportLayout.value === 'vertical' ? 'vertical' : 'horizontal';
+                    updateStats();
+                });
+            }
+
             // Speed controls
             fpsRange.addEventListener('input', applySpeedFromSlider);
-
-            speedMode.addEventListener('change', () => {
-                currentSpeedMode = speedMode.value;
-                updateSpeedUI();
-            });
+            if (speedNumberInput) {
+                speedNumberInput.addEventListener('change', applySpeedFromNumberInput);
+                speedNumberInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applySpeedFromNumberInput();
+                        speedNumberInput.blur();
+                    }
+                });
+            }
 
             copySkinAnimBtn.addEventListener('click', copySkinAnimString);
             resetSpeedBtn.addEventListener('click', resetSpeed);
@@ -1966,6 +2555,9 @@
             });
 
             // ---- INIT ----
+            if (frameSizeDisplay) frameSizeDisplay.textContent = `${frameWidth}×${frameHeight}px`;
+            updatePreviewSize();
+            window.addEventListener('resize', updatePreviewSize);
             renderCircles();
             setBackground('transparent');
             updateSpeedUI();
