@@ -38,6 +38,7 @@
         { "id": "tournament", "name": "2x2 ffa 10k", "mode": "TOURNAMENT", "host": "ms.agar.su:6002", "api": "https://ms.agar.su:6002", "players": 0 },
         { "id": "tournament2", "name": "3x3 ffa 10k", "mode": "TOURNAMENT", "host": "ms.agar.su:6003", "api": "https://ms.agar.su:6003", "players": 0 },
         { "id": "tournament3", "name": "4x4 ffa 10k", "mode": "TOURNAMENT", "host": "ms.agar.su:6006", "api": "https://ms.agar.su:6006", "players": 0 }
+        { "id": "clanhouse", "name": "4x4 ffa 10k", "mode": "clanhouse", "host": "ms.agar.su:6010", "api": "https://ms.agar.su:6010", "players": 0 }
       ]
     }
   ]
