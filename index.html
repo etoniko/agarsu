@@ -14930,6 +14930,13 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       }
       wsSend(msg);
     }
+    function sendAccountLogout() {
+      if (!wsIsOpen()) return;
+      if (!isOfficialAgarHost(S.CONNECTION_URL || S.currentWebSocketUrl || S.wsUrl)) return;
+      const msg = prepareData(1);
+      msg.setUint8(0, 114);
+      wsSend(msg);
+    }
     function sendAdminPanel() {
       if (!wsIsOpen()) return;
       const msg = prepareData(1);
@@ -14952,6 +14959,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       sendNickName,
       sendChat,
       sendAccountToken,
+      sendAccountLogout,
       sendAdminPanel,
       sendSticker,
       getColorId
@@ -19826,6 +19834,9 @@ function updateRegionOnlineTotals(totals) {
       try { sessionStorage.removeItem("lkBindDraft"); } catch (e) {}
       const bindBox = document.getElementById("lkEmailBind");
       if (bindBox) bindBox.remove();
+      S.lkDowngraded = true;
+      S.lastLeaderBoardRenderKey = "";
+      if (typeof hooks.sendAccountLogout === "function") hooks.sendAccountLogout();
       S.accountData = null;
       localStorage.removeItem("accountData");
       clearAccountToken();
@@ -21484,6 +21495,8 @@ function initServers(S) {
       drawCustomLeaderBoard: () => lbApi.drawCustomLeaderBoard(),
       onUpdateXp: xp => {
         if (typeof wHandle.onUpdateXp === "function") wHandle.onUpdateXp(xp);
+        S.lastLeaderBoardRenderKey = "";
+        try { lbApi.drawLeaderBoard(); } catch (e) {}
       },
       onGameHandshakeReady: () => connection.onGameHandshakeReady(),
       sendMouseMove: opts => outbound.sendMouseMove(opts),
@@ -21622,6 +21635,7 @@ onReady(() => {
     wHandle.addEventListener("hashchange", () => initServers(S));
     attachAccountHooks(S, {
       sendAccountToken: () => outbound.sendAccountToken(),
+      sendAccountLogout: () => outbound.sendAccountLogout(),
       setNick: n => wHandle.setNick(n),
       selectSkin: nick => {
         if (typeof window.selectSkin === "function") return window.selectSkin(nick);
