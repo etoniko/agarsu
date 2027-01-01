@@ -16733,9 +16733,9 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           }
           if (this.id === mainId) {
             ctx.save();
-            const ringWidth = Math.max(1.5, renderSize * 0.025);
-            ctx.globalAlpha = 0.3;
-            ctx.strokeStyle = cellColor;
+            const ringWidth = Math.max(1, renderSize * 0.015);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = "#808080";
             ctx.lineWidth = ringWidth;
             ctx.beginPath();
             ctx.arc(this.x, this.y, Math.max(0, renderSize - ringWidth / 2), 0, Math.PI * 2);
