@@ -11986,6 +11986,10 @@ try { localStorage.removeItem("agar_stats_feed_since"); } catch (e) {}
     macroR: 82,
     macroT: 84,
     macroP: 80,
+    splitD: 68,
+    splitS: 83,
+    splitA: 65,
+    splitZ: 90,
     menu: 27,
     sticker1: 49,
     sticker2: 50,
@@ -12007,6 +12011,10 @@ try { localStorage.removeItem("agar_stats_feed_since"); } catch (e) {}
     macroR: "R",
     macroT: "T",
     macroP: "P",
+    splitD: "Особый сплит 1 (D)",
+    splitS: "Особый сплит 2 (S)",
+    splitA: "Особый сплит 3 (A)",
+    splitZ: "Особый сплит 4 (Z)",
     menu: "Меню / пауза UI",
     sticker1: "Стикер 1",
     sticker2: "Стикер 2",
@@ -16717,6 +16725,23 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           ctx.drawImage(img, x - massW / 2, y + massH * .9, massW, massH);
         }
       }
+      try {
+        if (this.isOwn && S.playerCells && S.playerCells.length > 1) {
+          let mainId = S.playerCells[0] ? S.playerCells[0].id : 0;
+          for (let mi = 1; mi < S.playerCells.length; mi++) {
+            if (S.playerCells[mi].id < mainId) mainId = S.playerCells[mi].id;
+          }
+          if (this.id === mainId) {
+            ctx.save();
+            ctx.strokeStyle = "#FFD700";
+            ctx.lineWidth = Math.max(3, renderSize * 0.05);
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, renderSize + ctx.lineWidth, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } catch (e) {}
       ctx.restore();
     }
   };
@@ -17388,6 +17413,16 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
         }
         return;
       }
+      for (const [action, opcode] of [["splitD", 23], ["splitS", 24], ["splitA", 25], ["splitZ", 26]]) {
+        if (code === getBind(S, action)) {
+          if (!keyPressed[action]) {
+            hooks.sendMouseMove();
+            hooks.sendUint8(opcode);
+            keyPressed[action] = true;
+          }
+          return;
+        }
+      }
       if (code === getBind(S, "macroFeed")) {
         if (!keyPressed.macroFeed) {
           hooks.sendMouseMove();
@@ -17447,6 +17482,10 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       if (code === getBind(S, "macroR")) keyPressed.macroR = false;
       if (code === getBind(S, "macroT")) keyPressed.macroT = false;
       if (code === getBind(S, "macroP")) keyPressed.macroP = false;
+      if (code === getBind(S, "splitD")) keyPressed.splitD = false;
+      if (code === getBind(S, "splitS")) keyPressed.splitS = false;
+      if (code === getBind(S, "splitA")) keyPressed.splitA = false;
+      if (code === getBind(S, "splitZ")) keyPressed.splitZ = false;
       for (let s = 1; s <= 9; s++) {
         if (code === getBind(S, "sticker" + s)) releaseStickerKey(s);
       }
