@@ -14349,7 +14349,8 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
     }
     if (!(myRank > displayedPlayers) && S.lbRank > displayedPlayers) myRank = S.lbRank;
     if (myRank && myRank > displayedPlayers) {
-      const level = S.accountData && hooks.getLevel ? hooks.getLevel(S.accountData.xp) : -1;
+      const ownXp = S.accountData && !S.lkDowngraded ? S.accountData.xp : 0;
+      const level = ownXp > 0 && hooks.getLevel ? hooks.getLevel(ownXp) : -1;
       const myName = (_c = S.playerCells[0]) == null ? void 0 : formatLeaderBoardName(S, _c.name);
       if (myName) {
         const myRankDiv = createLeaderboardEntry(myName, level, true, false, myRank - 1);
@@ -14921,6 +14922,7 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
       const token = getAccountToken();
       if (!wsIsOpen() || !token) return;
       if (!isOfficialAgarHost(S.CONNECTION_URL || S.currentWebSocketUrl || S.wsUrl)) return;
+      S.lkDowngraded = false;
       const msg = prepareData(1 + 2 * token.length);
       msg.setUint8(0, 114);
       for (let i = 0; i < token.length; ++i) {
@@ -19804,6 +19806,7 @@ function updateRegionOnlineTotals(totals) {
     };
 
     const setAccountData = data => {
+      if (S.lkDowngraded && data) data = Object.assign({}, data, { xp: 0 });
       S.accountData = data;
       persistRestoreTimestamp(getRestoreTimestamp(data));
       displayAccountData();
@@ -19892,6 +19895,7 @@ function updateRegionOnlineTotals(totals) {
       } else onLogout();
     };
     wHandle.onUpdateXp = xp => {
+      S.lkDowngraded = !(xp > 0);
       if (S.accountData) {
         S.accountData.xp = xp;
         displayAccountData();
@@ -20144,7 +20148,7 @@ function updateRegionOnlineTotals(totals) {
     if (!S || !Array.isArray(S.chatBoard)) return;
     const name = displayNickFromState(S);
     const color = displayColorFromState(S);
-    const playerXp = S.accountData && S.accountData.xp ? S.accountData.xp + 1 : 0;
+    const playerXp = !S.lkDowngraded && S.accountData && S.accountData.xp ? S.accountData.xp + 1 : 0;
     const pId = S.ownerPlayerId > 0 ? S.ownerPlayerId & 65535 : 0;
     S.chatBoard.push({
       pId,
