@@ -16733,10 +16733,12 @@ tooltip.textContent = "XP: " + ((_lb && _lb.xp) || 0);
           }
           if (this.id === mainId) {
             ctx.save();
-            ctx.strokeStyle = "#FFD700";
-            ctx.lineWidth = Math.max(3, renderSize * 0.05);
+            const ringWidth = Math.max(3, renderSize * 0.06);
+            ctx.globalAlpha = 0.5;
+            ctx.strokeStyle = cellColor;
+            ctx.lineWidth = ringWidth;
             ctx.beginPath();
-            ctx.arc(this.x, this.y, renderSize + ctx.lineWidth, 0, Math.PI * 2);
+            ctx.arc(this.x, this.y, Math.max(0, renderSize - ringWidth / 2), 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
